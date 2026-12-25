@@ -1,5 +1,7 @@
 # verifica-ai
 
+![Ícone do verifica-ai](icone.png)
+
 Calculadora de contracheque criada por Gabriel da Silva Lira.
 
 Descubra quanto sobra de verdade no fim do mês, com cada ganho e desconto explicado em linguagem simples.
