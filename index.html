@@ -2,1742 +2,330 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0E1116">
-<title>Verifica AI · Calculadora de Contracheques</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>verifica-ai · Calculadora de contracheque</title>
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0E1116;
-    --surface: #161A21;
-    --surface-2: #1B2029;
-    --nav-bg: rgba(27, 32, 41, 0.85);
-    --field: #0E1116;
-    --line: #232833;
-    --line-strong: #2E3541;
-    --text: #E8EAED;
-    --text-2: #8B93A1;
-    --lime: #C6F432;
-    --lime-ink: #0E1116;
-    --amber: #F5A524;
-    --coral: #FF6B6B;
-    --violet: #7C8CFF;
-    --danger-bg: rgba(255, 107, 107, 0.10);
-    --danger-line: rgba(255, 107, 107, 0.28);
-    --shadow: rgba(0, 0, 0, 0.45);
-    --blur-bg: rgba(14, 17, 22, 0.88);
-    --text-soft: #C5CAD3;
-    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-display: 'Space Grotesk', var(--font-sans);
-  }
-
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #EEF0F3;
-    --surface: #FBFBFC;
-    --surface-2: #F1F2F5;
-    --nav-bg: rgba(251, 251, 252, 0.85);
-    --field: #F3F4F6;
-    --line: #E4E6EA;
-    --line-strong: #D6D9DE;
-    --text: #2B2E33;
-    --text-2: #6E7580;
-    --lime: #6E8F1F;
-    --lime-ink: #FFFFFF;
-    --amber: #A66C13;
-    --coral: #C64744;
-    --violet: #5560C9;
-    --danger-bg: rgba(198, 71, 68, 0.07);
-    --danger-line: rgba(198, 71, 68, 0.18);
-    --shadow: rgba(35, 40, 48, 0.08);
-    --blur-bg: rgba(238, 240, 243, 0.86);
-    --text-soft: #4A5058;
-  }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-  html, body { margin: 0; padding: 0; touch-action: pan-y; overscroll-behavior-y: none; background: var(--bg); }
-  input, select, textarea, .about-mail, .dr-label { -webkit-user-select: auto; user-select: auto; }
-
-  body {
-    color: var(--text);
-    font-family: var(--font-sans); font-size: 15px; line-height: 1.4;
-    display: flex; justify-content: center;
-    min-height: 100vh; min-height: 100dvh;
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
-    font-variant-numeric: tabular-nums;
-    background:
-      radial-gradient(1px 1px at 24px 24px, rgba(255,255,255,0.035) 1px, transparent 0),
-      radial-gradient(120% 55% at 50% -12%, #1A212B 0%, var(--bg) 58%);
-    background-size: 28px 28px, 100% 100%;
-  }
-  :root[data-theme="light"] body {
-    background:
-      radial-gradient(1px 1px at 24px 24px, rgba(20,23,28,0.035) 1px, transparent 0),
-      radial-gradient(120% 55% at 50% -12%, #FFFFFF 0%, var(--bg) 58%);
-    background-size: 28px 28px, 100% 100%;
-  }
-
-  /* Cores de destaque por seção (identidade visual de cada aba) */
-  #tab-perfil { --accent: var(--violet); }
-  #tab-mensal { --accent: var(--lime); }
-  #tab-anual { --accent: var(--amber); }
-  #tab-resumo { --accent: var(--lime); }
-
-  .card { position: relative; }
-  .card::before {
-    content: ''; position: absolute; top: 0; left: 18px; right: 18px; height: 3px; border-radius: 0 0 3px 3px;
-    background: var(--accent, transparent); opacity: .75;
-  }
-  .card.resumo::before { left: 22px; right: 22px; }
-  .about-card::before, .sheet-box::before { display: none; }
-
-  .brand .name, .card-title, .about-card h1, .rvalue, .val, .mini, .lg .v, .dr-value, .sheet-box .card-title, .resumo .row.total .rlabel {
-    font-family: var(--font-display);
-  }
-
-  .device { width: 100%; max-width: 480px; }
-
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; gap: 10px;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-    background: var(--blur-bg);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border-bottom: 1px solid transparent;
-    transition: border-color .25s ease;
-  }
-  .topbar.scrolled { border-bottom-color: var(--line); }
-  .brand { flex: 1; min-width: 0; }
-  .brand .name { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-  .brand .sub { font-size: 12px; color: var(--text-2); margin-top: 1px; }
-  .mini {
-    font-size: 15px; font-weight: 600; color: var(--lime);
-    opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease;
-    white-space: nowrap; pointer-events: none;
-  }
-  .topbar.scrolled .mini { opacity: 1; transform: none; }
-
-  .iconbtn {
-    width: 40px; height: 40px; flex: none; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color .2s ease, color .2s ease;
-  }
-  .iconbtn:active { background: var(--line); transform: scale(0.93); }
-  .iconbtn svg, .tab-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  .hero {
-    margin: 4px 16px 16px; padding: 20px 16px;
-    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 160%);
-    border: 1px solid var(--line); border-radius: 22px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px;
-    box-shadow: 0 16px 36px -20px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.02);
-  }
-  .donut { position: relative; width: 156px; height: 156px; flex: none; }
-  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; overflow: visible; }
-  .donut circle { fill: none; stroke-width: 13; stroke-linecap: round; }
-  .donut .track { stroke: var(--surface-2); stroke-width: 13; }
-  #segLiq { stroke: url(#gradLiq); filter: drop-shadow(0 0 8px rgba(198, 244, 50, 0.4)); }
-  #segDesc { stroke: url(#gradDesc); filter: drop-shadow(0 0 8px rgba(255, 107, 107, 0.3)); }
-  .donut-center { z-index: 1; }
-  .donut::after {
-    content: ''; position: absolute; inset: 13px; border-radius: 50%;
-    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--lime) 6%, transparent), transparent 70%);
-    pointer-events: none;
-  }
-
-  #segLiq, #segDesc {
-    transition: stroke-dasharray 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.3s ease;
-  }
-
-  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 16px; }
-  .donut-center .lbl { font-size: 12px; color: var(--text-2); }
-  .donut-center .val { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
-  .donut-center .val small { font-size: 13px; font-weight: 600; color: var(--text-2); margin-right: 3px; font-family: var(--font-sans); }
-
-  @keyframes flashPos { 0% { color: var(--lime); text-shadow: 0 0 12px rgba(198, 244, 50, 0.5); } 100% { color: inherit; text-shadow: none; } }
-  @keyframes flashNeg { 0% { color: var(--coral); text-shadow: 0 0 12px rgba(255, 107, 107, 0.5); } 100% { color: inherit; text-shadow: none; } }
-  .flash-up { animation: flashPos 0.6s ease-out; }
-  .flash-down { animation: flashNeg 0.6s ease-out; }
-
-  .donut.empty .track { stroke-dasharray: 6 6; stroke: var(--line-strong); opacity: 0.5; transition: all 0.3s ease; }
-  .donut.empty #segLiq, .donut.empty #segDesc { opacity: 0; }
-  .donut.empty .val {
-    font-size: 14px !important; white-space: normal; color: var(--text-2);
-    font-family: var(--font-sans); font-weight: 500; line-height: 1.35; margin-top: 6px; letter-spacing: 0;
-  }
-  .donut.empty .lbl { display: none; }
-  .donut-center .empty-icon { display: none; width: 26px; height: 26px; color: var(--text-2); opacity: .5; }
-  .donut-center .empty-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .donut.empty .empty-icon { display: block; }
-
-  .legend { flex: 1 1 170px; min-width: 0; }
-  .lg { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .lg:first-child { border-top: none; padding-top: 0; }
-  .lg:last-child { padding-bottom: 0; }
-  .lg .l { color: var(--text-2); display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .lg .l b { font-weight: 500; }
-  .lg .l em {
-    font-style: normal; font-size: 11px; font-family: var(--font-display); font-weight: 600;
-    background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px;
-  }
-  .lg .v { font-weight: 600; white-space: nowrap; font-size: 15px; letter-spacing: -0.01em; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; align-self: center; }
-  .lg.total .l { color: var(--text); font-weight: 600; }
-
-  .tab-content { display: none; padding: 0 16px; }
-  .tab-content.active { display: block; animation: tabEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  @keyframes tabEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 10px 26px -20px var(--shadow);
-  }
-  .card-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
-  .card-title::before {
-    content: ''; width: 7px; height: 7px; border-radius: 50%; flex: none;
-    background: var(--accent, var(--lime)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--lime)) 20%, transparent);
-  }
-  .about-card .card-title::before, .sheet-box .card-title::before { display: none; }
-  .card-sub { font-size: 13px; color: var(--text-2); margin: 0 0 12px; line-height: 1.45; transition: color .2s ease; }
-  .card-title + .row { margin-top: 8px; }
-
-  .help-btn {
-    display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--text-2);
-    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .help-btn:active { transform: scale(0.9); }
-
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .row:last-child { border-bottom: none; }
-  .row .rlabel { font-size: 15px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .row .rlabel small { flex: 1 1 100%; display: block; font-size: 12px; color: var(--text-2); margin-top: 2px; line-height: 1.35; font-family: var(--font-sans); font-weight: 400; }
-  .row.stack { flex-direction: column; align-items: stretch; gap: 8px; }
-  .row.stack .rlabel { flex-wrap: nowrap; }
-
-  .field {
-    display: flex; align-items: center; background: var(--field); border: 1px solid var(--line-strong);
-    border-radius: 12px; padding: 0 12px; min-height: 44px; transition: border-color .15s ease, box-shadow .15s ease;
-  }
-  .field:focus-within { border-color: var(--accent, var(--lime)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--lime)) 16%, transparent); }
-  .field .prefix, .field .suffix { font-size: 14px; color: var(--text-2); font-weight: 500; font-family: var(--font-sans); }
-  .field .prefix { margin-right: 6px; }
-  .field .suffix { margin-left: 4px; }
-  .field input, .field select {
-    border: none; outline: none; width: 100%; min-width: 0; font-family: var(--font-display); font-size: 16px; font-weight: 600;
-    color: var(--text); background: transparent; text-align: right; padding: 10px 0; font-variant-numeric: tabular-nums;
-  }
-  .field.text input, .field select { font-family: var(--font-sans); font-weight: 500; }
-  .field input::placeholder { color: #4B5361; font-weight: 500; }
-  .field select {
-    text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B93A1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 0 center; background-size: 18px;
-    padding-right: 24px;
-  }
-  :root[data-theme="light"] .field select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23656D7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  }
-  .field select option { background: var(--surface-2); color: var(--text); }
-  .field.wide { width: 148px; } .field.small { width: 96px; } .field.pct { width: 78px; } .field.full { width: 100%; }
-  .field.auto { width: auto; }
-  .field.text { flex: 1; width: auto; }
-  .field.text input { text-align: left; }
-
-  .row.result {
-    background: var(--surface-2); padding: 12px 12px 12px 14px; border-radius: 12px; margin-top: 8px; border-bottom: none;
-    border-left: 3px solid var(--accent, var(--line-strong));
-  }
-  .row.result .rlabel { color: var(--text-2); font-size: 14px; }
-  .row.result .rvalue { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-  .neg-text { color: var(--coral); }
-  .pos-text { color: var(--lime); }
-
-  .formula-text { font-size: 12px; color: var(--text-2); margin-top: 4px; display: block; font-family: var(--font-display); }
-
-  .auto-descontos { background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: 12px; padding: 4px 14px; margin-bottom: 12px; }
-  .auto-descontos .row { padding: 10px 0; }
-  .auto-descontos .rlabel { color: var(--text); }
-  .auto-descontos .rvalue { font-weight: 600; color: var(--coral); }
-
-  .checkbox-row, .panel-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color .2s ease;
-  }
-  .checkbox-row:active { transform: scale(0.98); }
-  .checkbox-row:has(input:checked) { border-color: var(--accent, var(--lime)); }
-  .checkbox-row label, .panel-row .rlabel { font-size: 15px; cursor: pointer; flex: 1; }
-  .checkbox-row label.grouped { display: flex; align-items: center; gap: 8px; }
-  .checkbox-row input[type="checkbox"] {
-    width: 24px; height: 24px; flex: none; appearance: none; -webkit-appearance: none;
-    border: 1.5px solid var(--line-strong); border-radius: 7px; background: var(--field);
-    cursor: pointer; position: relative; transition: background-color .2s ease, border-color .2s ease;
-  }
-  .checkbox-row input[type="checkbox"]:checked {
-    background: var(--accent, var(--lime)); border-color: var(--accent, var(--lime));
-  }
-  .checkbox-row input[type="checkbox"]:checked::after {
-    content: ''; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px;
-    border: solid var(--lime-ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
-  }
-
-  .unit-toggle { display: flex; background: var(--field); border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong); flex: none; }
-  .unit-toggle span { padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer; user-select: none; transition: transform 0.1s ease, background-color .2s ease, color .2s ease; }
-  .unit-toggle span:active { transform: scale(0.94); }
-  .unit-toggle span.active { background: var(--lime); color: var(--lime-ink); }
-  .feedback-calc { font-size: 13px; color: var(--coral); font-weight: 600; text-align: right; min-height: 0; }
-
-  .dynrow { padding: 12px 0; border-bottom: 1px solid var(--line); animation: slideInRow 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  @keyframes slideInRow { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-  .dynrow:last-child { border-bottom: none; }
-  .dr-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .dr-label { flex: 1; min-width: 0; border: 1px solid transparent; background: transparent; font-family: var(--font-sans); font-size: 15px; font-weight: 500; color: var(--text); padding: 8px; border-radius: 10px; }
-  .dr-label:focus { background: var(--field); border-color: var(--lime); outline: none; }
-  .dr-label::placeholder { color: #4B5361; }
-  .dr-remove { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--coral); font-size: 18px; line-height: 1; cursor: pointer; transition: transform 0.15s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
-  .dr-remove:active { transform: scale(0.85); background: var(--danger-bg); }
-  .dr-fields { display: flex; gap: 8px; align-items: center; justify-content: flex-end; width: 100%; }
-  .dr-value { font-size: 15px; font-weight: 600; color: var(--text); text-align: right; margin-top: 8px; }
-  .dr-value:empty { display: none; }
-
-  .addrow { width: 100%; margin-top: 12px; padding: 13px; border: 1px dashed var(--line-strong); border-radius: 12px; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color .2s ease, color .2s ease; }
-  .addrow:active { background: var(--surface-2); transform: scale(0.97); border-color: var(--lime); color: var(--text); }
-
-  .subsection { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-
-  .card.resumo {
-    background: var(--surface); border: 1px solid var(--line-strong); border-bottom: none;
-    border-radius: 18px 18px 0 0; position: relative; margin-bottom: 24px; padding-bottom: 24px;
-    box-shadow: 0 16px 34px -20px var(--shadow);
-  }
-  .card.resumo::after {
-    content: ""; position: absolute; left: -1px; right: -1px; bottom: -8px; height: 8px;
-    background-size: 16px 16px; background-repeat: repeat-x;
-    background-image: radial-gradient(circle at 8px 8px, transparent 8px, var(--surface) 9px);
-  }
-
-  .resumo .row { padding: 11px 0; border-bottom: none; }
-  .resumo .row:not(.total) { align-items: flex-end; }
-  .resumo .row:not(.total) .rlabel { flex: 0 1 auto; max-width: 65%; }
-  .resumo .row:not(.total) .rvalue { flex: 0 0 auto; font-weight: 600; font-size: 16px; }
-
-  .leader { flex: 1 1 auto; border-bottom: 2px dotted var(--line-strong); margin: 0 12px 5px; opacity: 0.7; min-width: 16px; }
-
-  .resumo .row.total { border-top: 1px dashed var(--line-strong); margin-top: 6px; padding-top: 14px; }
-  .resumo .row.total .rlabel, .resumo .row.total .rvalue { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
-  .resumo .row.total .rvalue { color: var(--text); }
-  .resumo .row.total .rvalue.pos-text { color: var(--lime); }
-  .resumo .row.total .rvalue.neg-text { color: var(--coral); }
-  .resumo .row.info .rlabel { color: var(--text-2); }
-  .resumo .row.info .rvalue { color: var(--text-2); }
-
-  .resumo-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--surface-2); margin: 2px 0 16px; }
-  .resumo-bar .seg-liq { background: linear-gradient(90deg, #A9DE10, #DFFF6B); }
-  .resumo-bar .seg-desc { background: linear-gradient(90deg, #E14A4A, #FF9B9B); }
-  .resumo-bar-caption { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-2); margin: -10px 0 16px; }
-  .resumo-bar-caption b { color: var(--text); font-weight: 600; }
-
-  .btn {
-    width: 100%; min-height: 48px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text);
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow .2s ease, border-color .2s ease;
-  }
-  .btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-  .btn:active { transform: scale(0.96); }
-  .btn.primary { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); box-shadow: 0 12px 26px -10px rgba(198, 244, 50, 0.5); }
-  .btn.danger { background: var(--coral); color: var(--lime-ink); border-color: var(--coral); }
-  .btn + .btn { margin-top: 10px; }
-
-  .tabbar {
-    position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    width: min(456px, calc(100% - 24px)); display: flex; gap: 2px; padding: 5px;
-    background: var(--nav-bg); border: 1px solid var(--line-strong); border-radius: 999px;
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-    box-shadow: 0 14px 34px var(--shadow);
-  }
-  body, .card, .hero, .surface-2, .field, .about, .sheet-box { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
-  .tab-link {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px;
-    border: none; border-radius: 999px; background: transparent; color: var(--text-2);
-    font: inherit; font-size: 11px; font-weight: 500; cursor: pointer;
-    transition: background .2s ease, color .2s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease;
-  }
-  .tab-link:active { transform: scale(0.92); }
-  .tab-link.active { background: var(--lime); color: var(--lime-ink); font-weight: 600; box-shadow: 0 6px 16px -6px rgba(198, 244, 50, 0.55); }
-  .tab-link.active svg { transform: scale(1.06); }
-  .tab-link svg { transition: transform .2s cubic-bezier(0.22,1,0.36,1); }
-
-  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  .field input:focus-visible, .field select:focus-visible, .dr-label:focus-visible { outline: none; }
-
-  .toast {
-    position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px);
-    width: max-content; max-width: calc(100% - 32px);
-    background: rgba(232, 234, 237, 0.95); color: #0E1116; font-size: 14px; font-weight: 600; padding: 12px 20px; border-radius: 99px;
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    box-shadow: 0 14px 30px -8px var(--shadow), 0 0 0 1px rgba(0,0,0,0.04);
-    opacity: 0; transition: opacity .25s ease, transform .25s cubic-bezier(0.22, 1, 0.36, 1); z-index: 80; pointer-events: none; text-align: center;
-  }
-  :root[data-theme="light"] .toast { background: rgba(20, 23, 28, 0.95); color: #FFFFFF; }
-  :root[data-theme="light"] #segLiq { filter: drop-shadow(0 0 5px rgba(110, 143, 31, 0.25)); }
-  :root[data-theme="light"] #segDesc { filter: drop-shadow(0 0 5px rgba(198, 71, 68, 0.18)); }
-  :root[data-theme="light"] .btn.primary { box-shadow: 0 8px 18px -10px rgba(110, 143, 31, 0.35); }
-  :root[data-theme="light"] .tab-link.active { box-shadow: 0 4px 12px -6px rgba(110, 143, 31, 0.35); }
-  :root[data-theme="light"] body { background-image: radial-gradient(1px 1px at 24px 24px, rgba(20,23,28,0.02) 1px, transparent 0), radial-gradient(120% 55% at 50% -12%, #FFFFFF 0%, var(--bg) 58%); }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-  .sheet {
-    position: fixed; inset: 0; z-index: 75; background: rgba(0, 0, 0, 0.6);
-    display: flex; align-items: flex-end; justify-content: center;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-    opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
-  }
-  .sheet.show { opacity: 1; visibility: visible; }
-  .sheet-box {
-    width: 100%; max-width: 456px; background: var(--surface); border: 1px solid var(--line-strong);
-    border-radius: 28px; padding: 28px 20px 20px; position: relative;
-    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
-    box-shadow: 0 -10px 40px var(--shadow);
-  }
-  .sheet-box::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 36px; height: 5px; border-radius: 3px; background: var(--line-strong); }
-  .sheet-icon {
-    width: 44px; height: 44px; border-radius: 50%; background: var(--danger-bg); border: 1px solid var(--danger-line);
-    color: var(--coral); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
-  }
-  .sheet-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .sheet.show .sheet-box { transform: translateY(0); }
-
-  .brand-btn {
-    display: block; background: none; border: 0; margin: 0; padding: 4px 0; color: inherit; font: inherit;
-    font-size: 18px; font-weight: 700; letter-spacing: -0.02em; text-align: left;
-    cursor: default; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .brand-btn:active { transform: scale(0.96); }
-
-  .about { position: fixed; inset: 0; z-index: 70; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .about[hidden] { display: none; }
-  .about-wrap { max-width: 480px; margin: 0 auto; }
-  .about-bar {
-    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-    background: var(--blur-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    transition: background-color .2s ease;
-  }
-  .about-bar-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; font-family: var(--font-display); transition: color .2s ease; }
-  .about-body { padding: 8px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
-  .about-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px; margin-bottom: 14px; box-shadow: 0 10px 26px -20px var(--shadow); }
-  .about-card h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 18px; }
-  .about-card p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.7; color: var(--text-soft); }
-  .about-card p.about-lead { font-size: 17px; line-height: 1.6; color: var(--text); }
-  .about-card p:last-of-type { margin-bottom: 0; }
-  .about-sign { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
-  .about-sign strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); font-family: var(--font-display); }
-  .about-mail { font-size: 16px; font-weight: 600; color: var(--lime); word-break: break-all; margin: 0 0 14px; user-select: all; -webkit-user-select: all; }
-  .warn { background: rgba(245, 165, 36, 0.10); border: 1px solid rgba(245, 165, 36, 0.35); color: var(--text); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.45; }
-  .warn[hidden] { display: none; }
-  .warn button { display: block; margin-top: 8px; background: none; border: 0; padding: 4px 0; color: var(--amber); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .about-foot { text-align: center; font-size: 12px; color: var(--text-2); margin: 20px 0 0; transition: color .2s ease; }
-
-  .theme-toggle { display: flex; gap: 8px; background: var(--field); border: 1px solid var(--line-strong); border-radius: 14px; padding: 5px; transition: background-color .2s ease, border-color .2s ease; }
-  .theme-opt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 10px; cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 600; transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color .2s ease, color .2s ease; }
-  .theme-opt:active { transform: scale(0.94); }
-  .theme-opt svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .theme-opt.active { background: var(--lime); color: var(--lime-ink); }
-  .settings-link {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-    padding: 14px 4px; background: none; border: 0; border-bottom: 1px solid var(--line);
-    color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color .2s ease, color .2s ease;
-  }
-  .settings-link span.chev { transition: color .2s ease; }
-  .settings-link:active { transform: scale(0.98); }
-  .settings-link:last-child { border-bottom: none; }
-  .settings-link span.chev { color: var(--text-2); flex: none; }
-  .settings-link.danger { color: var(--coral); }
+:root{--bg:#101014;--card:#1a1a21;--card2:#22222b;--line:#2e2e3a;--ink:#f5f5f2;--muted:#a7a7b3;--lime:#c8f169;--violet:#9b8cff;--pink:#ff9ecf;--bad:#ff8a7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(80% 40% at 90% -5%,rgba(155,140,255,.35),transparent 60%),radial-gradient(70% 35% at -10% 20%,rgba(200,241,105,.18),transparent 55%),var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100dvh}
+main{width:min(100%,560px);margin:0 auto;padding:20px clamp(12px,4vw,20px) 30px}
+header{margin:2px 2px 16px}
+.badge{display:inline-block;background:var(--lime);color:#141a0d;font-size:12px;font-weight:850;letter-spacing:.4px;text-transform:uppercase;padding:7px 11px;border-radius:99px;transform:rotate(-2deg)}
+h1{font-size:clamp(30px,9vw,42px);line-height:.98;letter-spacing:-2px;margin:16px 0 10px}
+h1 em{font-style:normal;color:var(--lime)}
+header p{color:var(--muted);font-size:16px;line-height:1.5;margin:0;max-width:430px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card);border:1px solid rgba(255,255,255,.09);border-radius:28px;padding:22px 20px;margin-bottom:14px;box-shadow:0 20px 45px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step.active{animation:none}}
+label{display:flex;align-items:flex-end;min-height:34px;font-size:13px;font-weight:750;color:#cfcfd8;margin:16px 0 7px;line-height:1.25}
+label:first-child{margin-top:0}
+input,select{width:100%;min-width:0;transition:border-color .18s,box-shadow .18s,transform .18s;background:#121218;border:1.5px solid var(--line);border-radius:16px;color:var(--ink);font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;padding:13px 14px;outline:none;transition:.18s}
+input:focus,select:focus{border-color:var(--lime);box-shadow:0 0 0 4px rgba(200,241,105,.16);transform:translateY(-1px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}.row>*{min-width:0}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;min-height:56px;background:#121218;border:1px solid var(--line);border-radius:16px;padding:13px 14px;font-size:14px;font-weight:700}
+.switch input{width:23px;height:23px;accent-color:var(--lime);flex:none}
+.net{text-align:left;padding:2px 0 16px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.net small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+.net strong{display:block;font-size:clamp(36px,11vw,50px);letter-spacing:-2px;margin:5px 0 0;color:var(--lime)}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.line:last-child{border-bottom:0}.line span{color:var(--muted);line-height:1.35}.line b{white-space:nowrap;text-align:right}.line b{font-variant-numeric:tabular-nums}.neg{color:var(--bad)}
+.explain{color:#d7d7df;line-height:1.65;font-size:15px;margin:0 0 16px}
+button{width:100%;border:0;border-radius:99px;padding:16px;font-size:16px;font-weight:850;background:var(--lime);color:#141a0d;cursor:pointer;box-shadow:0 12px 28px rgba(200,241,105,.22)}
+button{transition:transform .18s,box-shadow .18s}button:active{transform:scale(.97);box-shadow:0 6px 16px rgba(200,241,105,.18)}
+.progress{height:6px;background:#26262f;border-radius:99px;overflow:hidden;margin:0 2px 14px}
+.progress div{height:100%;background:var(--lime);border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.step{display:none}.step.active{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.step h2{font-size:23px;letter-spacing:-.5px;margin:0 0 6px;line-height:1.15}.step .sub{color:var(--muted);margin:0 0 8px;line-height:1.45}
+.nav{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:20px}
+.nav button.secondary{background:#26262f;color:var(--ink);box-shadow:none}
+.nav button:disabled{opacity:.35}
+footer{color:var(--muted);font-size:12px;line-height:1.55;text-align:center;padding:14px 12px 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--lime);color:#141a0d;padding:12px 18px;border-radius:99px;font-weight:800;transition:.3s;opacity:0}
+.toast.show{transform:translateX(-50%);opacity:1}
+@media(max-width:380px){
+  .row{grid-template-columns:minmax(0,1fr)}
+  .nav{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .card{padding:18px 16px;border-radius:24px}
+  input,select{font-size:17px;padding:12px}
+}
+@media(min-width:900px){
+  main{width:min(100%,640px);padding-top:36px}
+  .card{padding:26px}
+}
+@media(max-height:500px){
+  header p{display:none}
+  h1{font-size:28px;margin:10px 0 6px}
+}
 </style>
 </head>
 <body>
+<main>
+<header><span class="badge">verifica-ai</span><h1>Quanto sobra <em>de verdade?</em></h1><p>Calcule seu salário líquido e entenda cada desconto, sem linguagem de contador. Tabelas de 2026, com a escala 5x2.</p></header>
 
-<div class="device">
-
-  <header class="topbar" id="topbar">
-    <div class="brand">
-      <button type="button" class="name brand-btn" id="openAbout" aria-label="Sobre o aplicativo">Verifica AI</button>
-      <div class="sub">Cálculo de contracheques</div>
-    </div>
-    <div class="mini" id="miniLiq">R$ 0,00</div>
-    <button class="iconbtn" id="openSettings" aria-label="Configurações">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
-    <button class="iconbtn" data-act="share" aria-label="Compartilhar extrato">
-      <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-    </button>
-  </header>
-
-  <section class="hero" id="hero">
-    <div class="donut empty">
-      <svg viewBox="0 0 120 120" role="img" aria-label="Distribuição do salário bruto entre líquido e descontos">
-        <defs>
-          <linearGradient id="gradLiq" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#A9DE10"/>
-            <stop offset="100%" stop-color="#DFFF6B"/>
-          </linearGradient>
-          <linearGradient id="gradDesc" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#E14A4A"/>
-            <stop offset="100%" stop-color="#FF9B9B"/>
-          </linearGradient>
-        </defs>
-        <circle class="track" cx="60" cy="60" r="48"/>
-        <circle id="segLiq" cx="60" cy="60" r="48" stroke="#C6F432" stroke-dasharray="0 301.6" stroke-dashoffset="0"/>
-        <circle id="segDesc" cx="60" cy="60" r="48" stroke="#FF6B6B" stroke-dasharray="0 301.6" stroke-dashoffset="0"/>
-      </svg>
-      <div class="donut-center">
-        <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M7 15h2M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg></div>
-        <div class="lbl">Líquido</div>
-        <div class="val" id="heroValue">Comece pelo Perfil</div>
-      </div>
-    </div>
-    <div class="legend">
-      <div class="lg total"><span class="l">Bruto</span><span class="v" id="lgBruto">R$ 0,00</span></div>
-      <div class="lg"><span class="l"><span class="dot" style="background:var(--lime)"></span><b>Líquido</b><em id="pLiq">0%</em></span><span class="v" id="lgLiq">R$ 0,00</span></div>
-      <div class="lg"><span class="l"><span class="dot" style="background:var(--coral)"></span><b>Descontos</b><em id="pDesc">0%</em></span><span class="v" id="lgDesc">R$ 0,00</span></div>
-    </div>
-  </section>
-
-  <main>
-    <div id="tab-perfil" class="tab-content active">
-      <div class="card">
-        <div class="card-title">Identificação</div>
-        <div class="card-sub">Aparece no cabeçalho do PDF no formato de contracheque. Nada aqui entra nos cálculos.</div>
-        <div class="row stack"><div class="rlabel">Nome do colaborador</div><div class="field text"><input type="text" id="identNome" placeholder="Seu nome completo" autocomplete="name"></div></div>
-        <div class="row stack"><div class="rlabel">Empresa</div><div class="field text"><input type="text" id="identEmpresa" placeholder="Nome da empresa"></div></div>
-        <div class="row stack"><div class="rlabel">Cargo</div><div class="field text"><input type="text" id="identCargo" placeholder="Seu cargo"></div></div>
-        <div class="row stack"><div class="rlabel">Mês de referência</div><div class="field text"><input type="text" id="identMes" placeholder="Ex.: Outubro/2026"></div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Dados do contrato</div>
-        <div class="row">
-          <div class="rlabel">Salário base</div>
-          <div class="field wide"><span class="prefix">R$</span><input type="text" data-mask="currency" inputmode="numeric" id="salarioBase" placeholder="0,00"></div>
-        </div>
-        <div class="row">
-          <div class="rlabel">Salário mínimo vigente<small>Base do adicional de insalubridade</small></div>
-          <div class="field wide"><span class="prefix">R$</span><input type="text" data-mask="currency" inputmode="numeric" id="salarioMinimo" placeholder="1.621,00" value="1.621,00"></div>
-        </div>
-        <div class="row stack">
-          <div class="rlabel">Carga horária mensal (divisor) <button class="help-btn" type="button" aria-label="Ajuda sobre carga horária" onclick="showHelp('carga')">?</button></div>
-          <div class="field full">
-            <select id="cargaHoraria">
-              <option value="0" disabled>Selecione a jornada...</option>
-              <option value="220" selected>220 horas (44h semanais - Padrão CLT)</option>
-              <option value="200">200 horas (40h semanais)</option>
-              <option value="180">180 horas (36h semanais - Ex: Turnos)</option>
-              <option value="150">150 horas (30h semanais)</option>
-              <option value="120">120 horas (24h semanais)</option>
-            </select>
-          </div>
-        </div>
-        <div class="row">
-          <div class="rlabel">Dependentes (IRRF) <button class="help-btn" type="button" aria-label="Ajuda sobre dependentes" onclick="showHelp('dependentes')">?</button></div>
-          <div class="field small"><input type="text" inputmode="numeric" id="dependentes" placeholder="0" value="0"></div>
-        </div>
-        <div class="row result"><div class="rlabel">Valor da hora normal</div><div class="rvalue" id="valorHora">R$ 0,00</div></div>
-        <div class="row result"><div class="rlabel">Hora-base para extras e noturno<small>Inclui periculosidade ou insalubridade</small></div><div class="rvalue" id="valorHoraBase">R$ 0,00</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Rotina de trabalho</div>
-        <div class="card-sub">Dados informativos da sua jornada atual.</div>
-        <div class="row stack">
-          <div class="rlabel">Escala de trabalho</div>
-          <div class="field full">
-            <select id="escalaConfig">
-              <option value="5x2">5x2 (Segunda a Sexta)</option>
-              <option value="6x1">6x1 (Segunda a Sábado)</option>
-              <option value="12x36">12x36 (Plantão alternado)</option>
-              <option value="livre">Escala Livre / Flexível</option>
-            </select>
-          </div>
-        </div>
-        <div class="row stack">
-          <div class="rlabel">Batidas de ponto diárias</div>
-          <div class="field full">
-            <select id="batidasConfig">
-              <option value="2">2 batidas (Entrada e Saída diretas)</option>
-              <option value="4" selected>4 batidas (Inclui pausa para almoço)</option>
-              <option value="6">6 batidas (Pausas extras regulamentadas)</option>
-              <option value="0">Isento (Cargo de Confiança/Externo)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="tab-mensal" class="tab-content">
-      <div class="card">
-        <div class="card-title">Horas variáveis</div>
-        <div class="card-sub">Extras, noturno, interjornada e similares. Digite as horas como HH:MM e informe o calendário do mês para o cálculo exato do DSR.</div>
-        <div class="warn" id="avisoJornada" hidden>Para calcular horas extras e adicional noturno, escolha a carga horária mensal na aba Perfil.<button type="button" id="irPerfil">Ir para Perfil</button></div>
-        <div class="row">
-          <div class="rlabel">Dias úteis (inclui sábado) <button class="help-btn" type="button" aria-label="Ajuda sobre dias úteis" onclick="showHelp('dsr')">?</button></div>
-          <div class="field small"><input type="text" inputmode="numeric" id="diasUteis" placeholder="26" value="26"></div>
-        </div>
-        <div class="row">
-          <div class="rlabel">Domingos e feriados</div>
-          <div class="field small"><input type="text" inputmode="numeric" id="domingosFeriados" placeholder="4" value="4"></div>
-        </div>
-
-        <div class="subsection">
-          <div class="row" style="border-bottom:none;padding-bottom:0">
-            <div class="rlabel">Adicional noturno (horas / %) <button class="help-btn" type="button" aria-label="Ajuda sobre adicional noturno" onclick="showHelp('noturno')">?</button></div>
-            <div style="display:flex;gap:8px">
-              <div class="field small"><input type="text" inputmode="numeric" autocomplete="off" id="horasNoturnas" placeholder="HH:MM"></div>
-              <div class="field pct"><input type="text" inputmode="decimal" id="pctNoturno" placeholder="20" value="20"><span class="suffix">%</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="subsection" id="extrasContainer"></div>
-        <button class="addrow" id="addExtra">+ Adicionar horas</button>
-
-        <div class="row result" style="margin-top:14px">
-          <div class="rlabel">
-            DSR (reflexo remunerado)
-            <span class="formula-text" id="dsrFormula">R$ 0,00 ÷ 26 × 4</span>
-          </div>
-          <div class="rvalue" id="valDsr">R$ 0,00</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Ausências</div>
-        <div class="row">
-          <div class="rlabel">Faltas injustificadas (dias) <button class="help-btn" type="button" aria-label="Ajuda sobre faltas" onclick="showHelp('faltas')">?</button></div>
-          <div class="field small"><input type="text" inputmode="numeric" id="faltasDias" placeholder="0" value="0"></div>
-        </div>
-        <div class="row">
-          <div class="rlabel">Semanas com falta<small>Cada semana com falta perde 1 DSR. Vazio: uma semana por dia de falta.</small></div>
-          <div class="field small"><input type="text" inputmode="numeric" id="faltasSemanas" placeholder="auto"></div>
-        </div>
-        <div class="row">
-          <div class="rlabel">Atestados (dias justificados)<small>Informativo: não geram desconto.</small></div>
-          <div class="field small"><input type="text" inputmode="numeric" id="atestadoDias" placeholder="0" value="0"></div>
-        </div>
-        <div class="row result"><div class="rlabel">Desconto (faltas + DSR perdido)</div><div class="rvalue neg-text" id="valFaltasDesc">R$ 0,00</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Banco de horas</div>
-        <div class="card-sub">Saldo do mês.</div>
-        <div class="row"><div class="rlabel">Horas positivas</div><div class="field small"><input type="text" inputmode="numeric" autocomplete="off" id="bhPositivo" placeholder="HH:MM"></div></div>
-        <div class="row"><div class="rlabel">Horas negativas</div><div class="field small"><input type="text" inputmode="numeric" autocomplete="off" id="bhNegativo" placeholder="HH:MM"></div></div>
-        <div class="row result"><div class="rlabel">Saldo do mês</div><div class="rvalue" id="bhAtual">00:00</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Outros proventos e adicionais fixos</div>
-        <div class="card-sub">Periculosidade e insalubridade não se acumulam. Proventos manuais entram na base de INSS, IRRF e FGTS.</div>
-
-        <div class="checkbox-row">
-          <label for="periculosidadeCheck" class="grouped">
-            Adicional de periculosidade (30%)
-            <button class="help-btn" type="button" aria-label="Ajuda sobre adicionais" onclick="event.preventDefault(); showHelp('adicionais')">?</button>
-          </label>
-          <input type="checkbox" id="periculosidadeCheck">
-        </div>
-
-        <div class="panel-row">
-          <div class="rlabel">Adicional de insalubridade</div>
-          <div class="field auto">
-            <select id="insalubridadeSel" style="text-align:right" aria-label="Grau de insalubridade">
-              <option value="0">Não se aplica</option>
-              <option value="10">Grau mínimo (10%)</option>
-              <option value="20">Grau médio (20%)</option>
-              <option value="40">Grau máximo (40%)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="proventosContainer"></div><button class="addrow" id="addProvento">+ Adicionar provento manual</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Descontos</div>
-        <div class="card-sub">INSS e IRRF calculados sobre o bruto menos as faltas, pelas tabelas de 2026.</div>
-        <div class="auto-descontos">
-          <div class="row"><div class="rlabel">INSS (automático)</div><div class="rvalue" id="autoInss">R$ 0,00</div></div>
-          <div class="row"><div class="rlabel">IRRF (automático)</div><div class="rvalue" id="autoIrrf">R$ 0,00</div></div>
-        </div>
-        <div class="checkbox-row">
-          <label for="vtCheck" class="grouped">
-            Aplicar vale transporte (6%)
-            <button class="help-btn" type="button" aria-label="Ajuda sobre vale transporte" onclick="event.preventDefault(); showHelp('vt')">?</button>
-          </label>
-          <input type="checkbox" id="vtCheck">
-        </div>
-        <div id="descontosContainer"></div><button class="addrow" id="addDesconto">+ Adicionar desconto manual</button>
-      </div>
-    </div>
-
-    <div id="tab-anual" class="tab-content">
-      <div class="card">
-        <div class="card-title">Férias e 13º salário</div>
-        <div class="card-sub">Calculado sobre salário base + adicionais fixos (periculosidade ou insalubridade). Férias incluem o 1/3 constitucional. Não considera média de horas extras.</div>
-        <div class="row"><div class="rlabel">Dias de férias a usufruir</div><div class="field small"><input type="text" inputmode="numeric" id="feriasDias" value="30"></div></div>
-        <div class="row result"><div class="rlabel">Férias líquidas (proporcionais)</div><div class="rvalue" id="simFerias">R$ 0,00</div></div>
-        <div class="row" style="margin-top:12px"><div class="rlabel">1ª parcela do 13º (adiantamento)</div><div class="rvalue" id="sim13p1">R$ 0,00</div></div>
-        <div class="row"><div class="rlabel">2ª parcela do 13º (líquida)</div><div class="rvalue" id="sim13p2">R$ 0,00</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Participação nos lucros (PLR)</div>
-        <div class="card-sub">Isento de INSS, com tabela exclusiva de IRRF. Considera um único pagamento no ano.</div>
-        <div class="row"><div class="rlabel">Valor bruto do PLR</div><div class="field wide"><span class="prefix">R$</span><input type="text" data-mask="currency" inputmode="numeric" id="plrBruto" placeholder="0,00"></div></div>
-        <div class="row result"><div class="rlabel">Desconto de IRRF (PLR)</div><div class="rvalue neg-text" id="plrIrrf">R$ 0,00</div></div>
-        <div class="row result"><div class="rlabel">PLR líquido</div><div class="rvalue" id="plrLiquido">R$ 0,00</div></div>
-      </div>
-    </div>
-
-    <div id="tab-resumo" class="tab-content">
-      <div class="card resumo">
-        <div class="card-title" style="margin-bottom:12px">Extrato detalhado do mês</div>
-        <div class="resumo-bar" aria-hidden="true"><div class="seg-liq" id="barLiq" style="width:0%"></div><div class="seg-desc" id="barDesc" style="width:0%"></div></div>
-        <div class="resumo-bar-caption"><span>Líquido <b id="capLiq">0%</b></span><span>Descontos <b id="capDesc">0%</b></span></div>
-        <div class="row"><div class="rlabel">Salário base</div><div class="leader"></div><div class="rvalue" id="rSalario">R$ 0,00</div></div>
-        <div class="row"><div class="rlabel">Proventos variáveis e adicionais</div><div class="leader"></div><div class="rvalue" id="rProventosTotais">R$ 0,00</div></div>
-
-        <div class="row total"><div class="rlabel">Salário bruto total</div><div class="rvalue" id="rBruto">R$ 0,00</div></div>
-
-        <div class="row" style="margin-top:12px"><div class="rlabel">Descontos</div><div class="leader"></div><div class="rvalue" id="rDescTotais">R$ 0,00</div></div>
-        <div class="row info" style="padding-left:14px"><div class="rlabel">INSS</div><div class="leader"></div><div class="rvalue" id="rInss">R$ 0,00</div></div>
-        <div class="row info" style="padding-left:14px"><div class="rlabel">IRRF</div><div class="leader"></div><div class="rvalue" id="rIrrf">R$ 0,00</div></div>
-        <div class="row info" style="padding-left:14px"><div class="rlabel">Demais descontos<small>Faltas, vale transporte e lançamentos manuais</small></div><div class="leader"></div><div class="rvalue" id="rDemais">R$ 0,00</div></div>
-
-        <div class="row info" style="margin-top:6px"><div class="rlabel">Base de INSS, IRRF e FGTS<small>Bruto menos faltas</small></div><div class="leader"></div><div class="rvalue" id="rBase">R$ 0,00</div></div>
-        <div class="row info"><div class="rlabel">FGTS depositado (8%)</div><div class="leader"></div><div class="rvalue" id="rFgts">R$ 0,00</div></div>
-      </div>
-
-      <button class="btn primary" id="exportPdf" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l3 3 3-3M12 18v-7"/></svg>
-        Exportar PDF (modelo contracheque)
-      </button>
-      <button class="btn" data-act="share">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-        Salvar extrato detalhado (texto)
-      </button>
-      <button class="btn" data-act="reset">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        Limpar dados
-      </button>
-    </div>
-  </main>
+<div class="progress"><div id="progressFill" style="width:25%"></div></div>
+<section class="card step active" data-step="1"><h2>Seu salário</h2><p class="sub">Comece pelo básico. É só isso para já ter uma estimativa.</p>
+<label for="salary">Salário bruto mensal (R$)</label>
+<input id="salary" placeholder="0,00" type="text" class="money" inputmode="decimal" min="0" step="0.01">
+<div class="row">
+<div><label for="jornada">Jornada semanal</label><select id="jornada">
+<option value="42" selected>42h · 5x2</option>
+<option value="36">36h · 12x36</option>
+<option value="30">30h semanais</option>
+<option value="24">24h semanais</option>
+<option value="20">20h semanais</option>
+<option value="custom">Outra jornada</option>
+</select></div>
+<div><label for="dependents">Dependentes</label><input id="dependents" placeholder="0" type="number" inputmode="numeric" min="0" max="20" step="1"></div>
 </div>
-
-<nav class="tabbar" aria-label="Seções do app">
-  <button class="tab-link active" data-target="tab-perfil" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil
-  </button>
-  <button class="tab-link" data-target="tab-mensal">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Mês
-  </button>
-  <button class="tab-link" data-target="tab-anual">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Anuais
-  </button>
-  <button class="tab-link" data-target="tab-resumo">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Resumo
-  </button>
-</nav>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<section class="about" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
-  <div class="about-wrap">
-    <div class="about-bar">
-      <button class="iconbtn" id="settingsBack" type="button" aria-label="Voltar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="about-bar-title" id="settingsTitle">Configurações</div>
-    </div>
-
-    <div class="about-body">
-      <div class="card">
-        <div class="card-title">Aparência</div>
-        <div class="card-sub">O modo escuro é o padrão do aplicativo.</div>
-        <div class="theme-toggle" role="radiogroup" aria-label="Tema do aplicativo">
-          <div class="theme-opt" id="themeDark" data-theme="dark" role="radio" tabindex="0" aria-checked="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
-            Escuro
-          </div>
-          <div class="theme-opt" id="themeLight" data-theme="light" role="radio" tabindex="0" aria-checked="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            Claro
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Geral</div>
-        <button class="settings-link" id="settingsAbout" type="button">Sobre o aplicativo<span class="chev">›</span></button>
-        <button class="settings-link danger" id="settingsReset" type="button">Limpar todos os dados<span class="chev">›</span></button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
-  <div class="about-wrap">
-    <div class="about-bar">
-      <button class="iconbtn" id="aboutBack" type="button" aria-label="Voltar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="about-bar-title">Sobre o aplicativo</div>
-    </div>
-
-    <div class="about-body">
-      <article class="about-card">
-        <h1 id="aboutTitle">Obrigado pela confiança</h1>
-        <p class="about-lead">Agradeço de coração por ter escolhido o Verifica AI para conferir os cálculos do seu contracheque.</p>
-        <p>Entender de onde vem cada valor do próprio salário é um direito de todo trabalhador. Este aplicativo nasceu para tornar essa conferência simples, clara e acessível a qualquer pessoa, sem planilhas complicadas e sem depender de terceiros.</p>
-        <p>Esta aplicação não teria chegado até aqui sem muita dedicação, estudo e cuidado. Cada tabela, cada regra e cada detalhe foram revisados com o compromisso de entregar um resultado em que você possa confiar. Ser escolhido para uma tarefa tão importante quanto compreender a própria remuneração é algo que levo com enorme responsabilidade e gratidão.</p>
-        <p>Os valores apresentados são estimativas, baseadas na legislação e nas tabelas vigentes de 2026. Convenções coletivas, regras internas da empresa e situações particulares podem alterar o resultado. Por isso, use o Verifica AI como apoio e confirme sempre com o contracheque oficial e com o setor responsável da sua empresa.</p>
-        <p>Tudo o que você digita fica guardado apenas no seu aparelho. Sua informação é sua.</p>
-        <p>Sugestões, dúvidas e correções são sempre muito bem-vindas: elas ajudam este projeto a ficar melhor a cada versão.</p>
-        <div class="about-sign">Com gratidão,<strong>Gabriel Lira</strong></div>
-      </article>
-
-      <div class="card">
-        <div class="card-title">Fale comigo</div>
-        <div class="card-sub">Caso queira entrar em contato para tirar dúvidas, escreva para:</div>
-        <div class="about-mail" id="aboutMail">contact.gabriellira@gmail.com</div>
-        <button class="btn primary" id="copyMail" type="button">Copiar e-mail</button>
-      </div>
-
-      <p class="about-foot">Verifica AI · Cálculo de contracheques</p>
-    </div>
-  </div>
-</section>
-
-<div class="sheet" id="sheet">
-  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheet-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-    <div class="card-title" id="sheetTitle">Limpar todos os dados?</div>
-    <p class="card-sub">Salário, horas, descontos e lançamentos manuais serão apagados deste aparelho.</p>
-    <button class="btn danger" id="sheetOk" type="button">Limpar dados</button>
-    <button class="btn" id="sheetCancel" type="button">Cancelar</button>
-  </div>
+<div><label for="refMonth">Mês de referência</label><input id="refMonth" type="month"></div>
+<div id="customWrap" style="display:none"><label for="customHours">Horas por semana na sua jornada</label><input id="customHours" placeholder="0" type="number" inputmode="decimal" min="1" max="42" step="1"></div>
+<div class="nav"><span></span><button id="toStep2" data-next="2" disabled>Continuar</button></div></section>
+<section class="card step" data-step="2"><h2>Você ganhou algo a mais?</h2><p class="sub">Horas extras e outros ganhos do mês. Se não teve, é só continuar.</p>
+<div id="overtimeList"></div>
+<button type="button" id="addOvertime" class="secondary" style="background:#26262f;color:var(--ink);box-shadow:none;margin-top:4px">+ Adicionar outro tipo de hora extra</button>
+<p class="sub" style="margin-top:16px">Seu horário de trabalho, para identificar hora extra e adicional noturno.</p>
+<div class="row">
+<div><label for="shiftStart">Turno começa às</label><input id="shiftStart" type="time"></div>
+<div><label for="shiftEnd">Horário de saída real</label><input id="shiftEnd" type="time"></div>
 </div>
+<label for="contractEnd">Horário de saída programado</label><input id="contractEnd" type="time">
+<div class="row">
+<div><label for="breakStart">Intervalo começa às</label><input id="breakStart" type="time"></div>
+<div><label for="breakEnd">Intervalo termina às</label><input id="breakEnd" type="time"></div>
+</div>
+<div class="switch"><span>Recebo adicional noturno</span><input id="nightToggle" type="checkbox"></div>
+<div id="nightBox" style="display:none">
+<div id="nightsWrap"><label for="nightsMonth">Quantas noites no mês</label><input id="nightsMonth" type="number" inputmode="numeric" min="0" max="31" step="1" placeholder="0"></div>
+<p class="sub" id="nightInfo" style="margin-top:10px"></p><button type="button" id="useExcess" class="secondary" style="display:none;background:#26262f;color:var(--ink);box-shadow:none">Usar o tempo a mais como hora extra</button>
+</div>
+<div><label for="extras">Outros ganhos (R$)</label><input id="extras" placeholder="0" type="text" class="money" inputmode="decimal" min="0" step="0.01"></div>
+</div>
+<div class="nav"><button class="secondary" data-next="1">Voltar</button><button data-next="3">Continuar</button></div></section>
+<section class="card step" data-step="3"><h2>E os descontos?</h2><p class="sub">Adiantamento, outros descontos e vale-transporte.</p>
+<div><label for="advancePct">Adiantamento (% do salário)</label><input id="advancePct" placeholder="40" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
+</div>
+<label for="absences">Faltas sem justificativa (dias)</label><input id="absences" type="number" inputmode="numeric" min="0" max="31" step="1" placeholder="0">
+<div class="switch"><span>Descontar também o descanso da semana da falta</span><input id="absenceDsr" type="checkbox" checked></div>
+<div id="discountList"></div>
+<button type="button" id="addDiscount" class="secondary" style="background:#26262f;color:var(--ink);box-shadow:none;margin-top:4px">+ Adicionar outro desconto</button>
+<div class="switch"><span>Descontar vale-transporte (6%)</span><input id="vt" type="checkbox"></div>
+<div class="nav"><button class="secondary" data-next="2">Voltar</button><button data-next="4">Ver meu líquido</button></div></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.0/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.2/jspdf.plugin.autotable.min.js"></script>
+<section class="card step" data-step="4"><h2>Seu resultado</h2><p class="sub">Confira cada desconto e copie o resumo se quiser guardar.</p>
+<div class="net"><small>Seu líquido aproximado</small><strong id="net">R$ 0,00</strong></div>
+<div class="line"><span>Salário base</span><b id="baseVal"></b></div>
+<div class="line"><span>Horas extras</span><b id="overtimeVal"></b></div>
+<div class="line"><span>Adicional noturno</span><b id="nightVal"></b></div>
+<div class="line"><span>Descanso sobre extras e adicional noturno</span><b id="dsrVal"></b></div>
+<div class="line"><span>Outros ganhos</span><b id="extrasVal"></b></div>
+<div class="line"><span>Total bruto</span><b id="gross"></b></div>
+<div class="line"><span>INSS</span><b class="neg" id="inss"></b></div>
+<div class="line"><span>Imposto de renda</span><b class="neg" id="irrf"></b></div>
+<div class="line"><span id="advanceLabel">Adiantamento</span><b class="neg" id="advanceVal"></b></div>
+<div class="line"><span>Faltas</span><b class="neg" id="absenceVal"></b></div>
+<div class="line"><span>Vale-transporte</span><b class="neg" id="vtVal"></b></div>
+<div class="line"><span>Outros descontos</span><b class="neg" id="otherVal"></b></div>
+<p class="explain" style="margin-top:16px" id="explain"></p>
+<button id="share">Copiar meu resumo</button><div class="nav"><button class="secondary" data-next="3">Voltar</button><button data-next="1">Calcular de novo</button></div></section>
+
+<footer>Estimativa com as tabelas de 2026. O valor final pode mudar conforme adicionais, faltas e regras da sua empresa.<br>Criado por Gabriel da Silva Lira.</footer>
+</main>
+<div class="toast" id="toast">Resumo copiado</div>
 <script>
-(function(){
-  'use strict';
-  var STORAGE_KEY = 'verificaai_tabs_v8';
-  var THEME_KEY = 'verificaai_tema_v1';
-  var uid = function() { return 'id_' + Math.random().toString(36).substr(2, 9); };
-  var last = null;
-
-  var animReq = null;
-  var currentAnimatedValue = 0;
-
-  function haptic(pattern) {
-    if (navigator.vibrate) {
-      try { navigator.vibrate(pattern); } catch(e) {}
-    }
-  }
-
-  function maskCurrency(val) {
-    if (!val) return '';
-    var digits = val.replace(/\D/g, '');
-    if (digits === '') return '';
-    var numValue = parseInt(digits, 10) / 100;
-    return numValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  document.addEventListener('input', function(e) {
-    if (e.target && e.target.dataset.mask === 'currency') {
-      var raw = e.target.value.replace(/\D/g, '');
-      if (raw === '') { e.target.value = ''; return; }
-      e.target.value = maskCurrency(e.target.value);
-    }
-  }, true);
-
-  function applyTheme(t){
-    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
-    document.getElementById('themeDark').classList.toggle('active', t !== 'light');
-    document.getElementById('themeDark').setAttribute('aria-checked', String(t !== 'light'));
-    document.getElementById('themeLight').classList.toggle('active', t === 'light');
-    document.getElementById('themeLight').setAttribute('aria-checked', String(t === 'light'));
-    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
-  }
-  (function initTheme(){
-    var saved = 'dark';
-    try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch(e) {}
-    applyTheme(saved);
-  })();
-  ['themeDark', 'themeLight'].forEach(function(id){
-    var el = document.getElementById(id);
-    el.addEventListener('click', function(){ haptic(10); applyTheme(el.dataset.theme); });
-    el.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyTheme(el.dataset.theme); } });
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const moneyVal=el=>{if(!el)return 0;const d=el.value.replace(/\D/g,'');return d?+d/100:0;};
+function maskMoney(el){
+  el.addEventListener('input',()=>{
+    const d=el.value.replace(/\D/g,'').slice(0,10);
+    el.value=d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
   });
-
-  var tabs = document.querySelectorAll('.tab-link');
-  var contents = document.querySelectorAll('.tab-content');
-  tabs.forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      haptic(10);
-      tabs.forEach(function(t) { t.classList.remove('active'); t.removeAttribute('aria-current'); });
-      contents.forEach(function(c) { c.classList.remove('active'); });
-      this.classList.add('active');
-      this.setAttribute('aria-current', 'page');
-
-      var targetContent = document.getElementById(this.dataset.target);
-      targetContent.classList.remove('active');
-      void targetContent.offsetWidth;
-      targetContent.classList.add('active');
-
-      window.scrollTo(0, 0);
-    });
+}
+function inssCalc(base){
+  const faixas=[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];
+  let prev=0,total=0;
+  for(const [limit,rate] of faixas){if(base>prev)total+=(Math.min(base,limit)-prev)*rate;prev=limit;}
+  return total;
+}
+function irrfCalc(gross,inss,dependents){
+  const bases=[gross-inss-dependents*189.59,gross-607.20];
+  const table=[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]];
+  let best=Infinity;
+  for(const base of bases){const row=table.find(r=>base<=r[0]);best=Math.min(best,Math.max(0,base*row[1]-row[2]));}
+  let reduction=0;
+  if(gross<=5000)reduction=Math.min(best,312.89);
+  else if(gross<=7350)reduction=Math.max(0,978.62-0.133145*gross);
+  return Math.max(0,best-reduction);
+}
+let shownNet=0,netFrame;
+function animateNet(target){
+  cancelAnimationFrame(netFrame);
+  const start=shownNet,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/420);const e=1-Math.pow(1-k,3);shownNet=start+(target-start)*e;$('net').textContent=fmt(shownNet);if(k<1)netFrame=requestAnimationFrame(step);};
+  netFrame=requestAnimationFrame(step);
+}
+function calc(){
+  const salary=moneyVal($('salary'));
+  const weekly=$('jornada').value==='custom'?Math.max(1,+$('customHours').value||42):+$('jornada').value;
+  $('customWrap').style.display=$('jornada').value==='custom'?'block':'none';
+  const divisor=weekly*5;
+  const hourValue=salary/divisor;
+  let overtime=0;
+  document.querySelectorAll('.ot-row').forEach(row=>{
+    const raw=row.querySelector('.ot-hours').value.trim();
+    const parts=raw.split(':');
+    const hours=parts.length===2?(+parts[0]||0)+(+parts[1]||0)/60:(+raw.replace(',','.')||0);
+    const pct=+row.querySelector('.ot-pct').value||0;
+    overtime+=hourValue*(1+pct/100)*hours;
   });
-
-  var topbar = document.getElementById('topbar');
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function(entries) {
-      topbar.classList.toggle('scrolled', !entries[0].isIntersecting);
-    }, { rootMargin: '-64px 0px 0px 0px' }).observe(document.getElementById('hero'));
+  let nightValue=0,nightHoursPaid=0;
+  $('nightBox').style.display='block';$('nightsWrap').style.display=$('nightToggle').checked?'block':'none';
+  if($('shiftStart').value&&$('shiftEnd').value){
+    const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;};
+    let start=toMin($('shiftStart').value),end=toMin($('shiftEnd').value);
+    if(end<=start)end+=1440;
+    let bStart=null,bEnd=null;
+    if($('breakStart').value&&$('breakEnd').value){
+      bStart=toMin($('breakStart').value);bEnd=toMin($('breakEnd').value);
+      while(bStart<start)bStart+=1440;
+      while(bEnd<=bStart)bEnd+=1440;
+    }
+    let nightMin=0;
+    for(let m=start;m<end;m++){
+      if(bStart!==null&&m>=bStart&&m<bEnd)continue;
+      const h=(m%1440)/60;if(h>=22||h<5)nightMin++;
+    }
+    nightHoursPaid=nightMin/52.5;
+    const nightsByScale={42:22,36:15,30:22,24:18,20:16};
+    const nights=+$('nightsMonth').value>0?+$('nightsMonth').value:(nightsByScale[weekly]||22);
+    const nightsEstimated=!($('nightsMonth').value>0);
+    nightValue=$('nightToggle').checked?hourValue*0.20*nightHoursPaid*nights:0;
+    const workedMin=(end-start)-(bStart!==null?Math.max(0,Math.min(end,bEnd)-Math.max(start,bStart)):0);
+    const expectedMin=weekly/5*60;
+    let excessMin=Math.max(0,workedMin-expectedMin);
+    let excessNote='';
+    if($('contractEnd').value){
+      let cEnd=toMin($('contractEnd').value);
+      while(cEnd<start)cEnd+=1440;
+      excessMin=Math.max(0,end-cEnd);
+      excessNote=` Contando do horário de saída programado, são ${Math.round(excessMin)} minutos a mais por dia.`;
+    }
+    window.__excessMonthMin=excessMin*nights;
+    $('useExcess').style.display='none';
+    if(excessMin>0){
+      let row=document.querySelector('.ot-row[data-auto="1"]')||document.querySelector('.ot-row');
+      if(row){
+        row.dataset.auto='1';
+        const total=Math.round(window.__excessMonthMin);
+        row.querySelector('.ot-hours').value=`${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}`;
+      }
+    }
+    $('nightInfo').textContent=(excessMin>0?`Seu turno tem ${Math.floor(workedMin/60)}h${String(workedMin%60).padStart(2,'0')} trabalhadas, ${Math.round(excessMin)} minutos a mais por dia que a jornada de ${weekly} horas.${excessNote} `:'')+(nightMin?`Identifiquei ${Math.floor(nightMin/60)}h${String(nightMin%60).padStart(2,'0')} de trabalho noturno por turno, já fora o intervalo, que contam como ${nightHoursPaid.toFixed(2).replace('.',',')} horas pagas pela hora reduzida. Adicional estimado: ${fmt(nightValue)}${nightsEstimated?`, considerando cerca de ${nights} noites no mês pela sua escala. Se forem mais ou menos, informe acima.`:''}.`:'Nesse horário não há trabalho entre 22h e 5h, então não há adicional noturno.');
   } else {
-    topbar.classList.add('scrolled');
+    $('nightInfo').textContent='Informe o início e o fim do turno para eu identificar hora extra e horas noturnas.';
   }
-
-  function defaultState(){
-    return {
-      base: {salarioBase:'', salarioMinimo:'1.621,00', cargaHoraria:'220', dependentes:'0', escala:'5x2', batidas:'4', diasUteis:'26', domingosFeriados:'4', horasNoturnas:'', pctNoturno:'20'},
-      extras: [{id: uid(), label: 'Hora extra', qtd: '', pct: '50'}],
-      proventos: [], descontos: [],
-      ferias: { dias: '30' }, plr: { valor: '' }, banco: { pos: '', neg: '' },
-      faltas: { injustificadas: '0', semanas: '', atestados: '0' },
-      fixos: { periculosidade: false, insalubridade: '0' },
-      vt: false,
-      ident: { nome: '', empresa: '', cargo: '', mes: '' }
-    };
+  let sundays=4,workdays=26;
+  if($('refMonth').value){
+    const [y,m]=$('refMonth').value.split('-').map(Number);
+    const days=new Date(y,m,0).getDate();sundays=0;workdays=0;
+    for(let d=1;d<=days;d++){const dow=new Date(y,m-1,d).getDay();if(dow===0)sundays++;else workdays++;}
   }
-
-  function mergeState(saved){
-    var def = defaultState();
-    if (!saved || typeof saved !== 'object') return def;
-    ['base', 'ferias', 'plr', 'banco', 'faltas', 'fixos', 'ident'].forEach(function(k){
-      def[k] = Object.assign({}, def[k], saved[k] || {});
-    });
-    ['extras', 'proventos', 'descontos'].forEach(function(k){
-      if (Array.isArray(saved[k])) def[k] = saved[k];
-    });
-    def.vt = !!saved.vt;
-    if (!def.base.salarioMinimo) def.base.salarioMinimo = '1.621,00';
-    if (!num(def.base.cargaHoraria)) def.base.cargaHoraria = '220';
-    if (def.fixos.periculosidade && String(def.fixos.insalubridade) !== '0') def.fixos.insalubridade = '0';
-    return def;
-  }
-
-  var state = defaultState();
-  try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) state = mergeState(JSON.parse(raw)); } catch(e) {}
-
-  function saveState(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
-
-  function r2(v){ return Math.round((v + Number.EPSILON) * 100) / 100; }
-
-  var INSS_FAIXAS = [
-    { ate: 1621.00, aliq: 0.075 },
-    { ate: 2902.84, aliq: 0.09 },
-    { ate: 4354.27, aliq: 0.12 },
-    { ate: 8475.55, aliq: 0.14 }
-  ];
-  function calcINSS(bruto) {
-    if (bruto <= 0) return 0;
-    var b = Math.min(bruto, INSS_FAIXAS[INSS_FAIXAS.length - 1].ate), prev = 0, total = 0;
-    for (var i = 0; i < INSS_FAIXAS.length; i++) {
-      if (b > prev) total += (Math.min(b, INSS_FAIXAS[i].ate) - prev) * INSS_FAIXAS[i].aliq;
-      prev = INSS_FAIXAS[i].ate;
-    }
-    return r2(total);
-  }
-
-  var IRRF_DEP = 189.59, IRRF_SIMPLIFICADO = 607.20;
-  var IRRF_FAIXAS = [
-    { ate: 2428.80,  aliq: 0,     ded: 0 },
-    { ate: 2826.65,  aliq: 0.075, ded: 182.16 },
-    { ate: 3751.05,  aliq: 0.15,  ded: 394.16 },
-    { ate: 4664.68,  aliq: 0.225, ded: 675.49 },
-    { ate: Infinity, aliq: 0.275, ded: 908.73 }
-  ];
-  function calcIRRF(rendTributavel, inss, dependentes) {
-    if (rendTributavel <= 0) return 0;
-    var deducao = Math.max(inss + Math.floor(dependentes) * IRRF_DEP, IRRF_SIMPLIFICADO);
-    var base = Math.max(rendTributavel - deducao, 0), imposto = 0;
-    for (var i = 0; i < IRRF_FAIXAS.length; i++) {
-      if (base <= IRRF_FAIXAS[i].ate) { imposto = base * IRRF_FAIXAS[i].aliq - IRRF_FAIXAS[i].ded; break; }
-    }
-    imposto = r2(Math.max(imposto, 0));
-    var reducao = 0;
-    if (rendTributavel <= 5000) reducao = 312.89;
-    else if (rendTributavel <= 7350) reducao = 978.62 - 0.133145 * rendTributavel;
-    return r2(Math.max(imposto - r2(Math.max(reducao, 0)), 0));
-  }
-
-  function calcIRRF_PLR(bruto) {
-    if (bruto <= 7640.80) return 0;
-    if (bruto <= 9922.28) return (bruto * 0.075) - 573.06;
-    if (bruto <= 13167.00) return (bruto * 0.15) - 1317.23;
-    if (bruto <= 16380.38) return (bruto * 0.225) - 2304.76;
-    return (bruto * 0.275) - 3123.78;
-  }
-
-  var HORA_IDS = ['horasNoturnas', 'bhPositivo', 'bhNegativo'];
-
-  function maskHoras(v, final) {
-    v = String(v == null ? '' : v).replace(/[,.]/g, ':');
-    var out = '', manual = false;
-    if (v.indexOf(':') !== -1) {
-      var p = v.split(':');
-      var mRaw = p.slice(1).join('').replace(/\D/g, '');
-      if (mRaw.length <= 2) {
-        manual = true;
-        out = p[0].replace(/\D/g, '').slice(0, 3) + ':' + mRaw;
-      }
-    }
-    if (!manual) {
-      var d = v.replace(/\D/g, '').slice(0, 5);
-      out = d.length <= 2 ? d : d.slice(0, d.length - 2) + ':' + d.slice(-2);
-    }
-    if (!final) return out;
-    if (out === '' || out === ':') return '';
-    var q = out.split(':');
-    var h = q[0] === '' ? '0' : String(parseInt(q[0], 10));
-    var m = q[1] || '';
-    while (m.length < 2) m = '0' + m;
-    if (parseInt(m, 10) > 59) m = '59';
-    return (h.length < 2 ? '0' + h : h) + ':' + m;
-  }
-
-  function parseMin(str) {
-    if (!str) return 0;
-    var p = String(str).trim().replace(/[,.]/g, ':').split(':');
-    var h = parseInt(p[0], 10) || 0;
-    var m = parseInt((p[1] || '').replace(/\D/g, '').slice(0, 2) || '0', 10) || 0;
-    return h * 60 + Math.min(m, 59);
-  }
-
-  function fmtMin(min) {
-    var sign = min < 0 ? '-' : ''; min = Math.abs(Math.round(min));
-    var h = Math.floor(min / 60), m = min % 60;
-    return sign + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
-  }
-
-  function num(str){
-    var s = String(str == null ? '' : str).trim().replace(/[^\d.,\-]/g, '');
-    if (s.indexOf(',') !== -1) s = s.replace(/\./g, '').replace(',', '.');
-    else if ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
-    var v = parseFloat(s);
-    return isNaN(v) ? 0 : v;
-  }
-  function numOr(str, def){ return String(str == null ? '' : str).trim() === '' ? def : num(str); }
-
-  function brl(v){ if (Math.abs(v) < 0.005) v = 0; return v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
-  function esc(str){ var d = document.createElement('div'); d.textContent = str == null ? '' : str; return d.innerHTML.replace(/"/g, '&quot;'); }
-  function setTxt(id, txt) { var el = document.getElementById(id); if(el) el.textContent = txt; }
-  function setSignedTxt(id, val) {
-    var el = document.getElementById(id); if (!el) return;
-    el.textContent = 'R$ ' + brl(val);
-    el.classList.toggle('pos-text', val > 0.004);
-    el.classList.toggle('neg-text', val < -0.004);
-  }
-
-  function nomeExtra(ext) {
-    var n = String(ext.label || '').replace(/\s*\d+([.,]\d+)?\s*%\s*$/, '').trim() || 'Hora extra';
-    return n + ' ' + (ext.pct || 0) + '%';
-  }
-
-  var tTm = null;
-  function showToast(msg, ms){
-    var t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    if (tTm) clearTimeout(tTm);
-    tTm = setTimeout(function() { t.classList.remove('show'); }, ms || 5500);
-  }
-
-  window.showHelp = function(type) {
-    haptic(10);
-    var helps = {
-      'carga': 'O divisor define o valor da sua hora. 220h é o padrão legal para jornadas de 44 horas semanais.',
-      'dependentes': 'Cada dependente reduz a base do IRRF em R$ 189,59, caso seja mais vantajoso que o desconto simplificado.',
-      'noturno': 'O adicional noturno incide sobre as horas trabalhadas entre 22h e 5h e integra a base do DSR.',
-      'dsr': 'O DSR sobre variáveis exige o calendário exato. Sábados contam como dias úteis para este cálculo.',
-      'faltas': 'Uma falta injustificada desconta o dia não trabalhado e o repouso remunerado (DSR) da respectiva semana.',
-      'adicionais': 'Insalubridade (sobre o mínimo) e Periculosidade (sobre a base) não se acumulam. Recebe-se o mais vantajoso.',
-      'vt': 'O desconto legal do Vale Transporte é de até 6% estritamente sobre o salário base, não afetando variáveis.'
-    };
-    showToast(helps[type] || '?', 5500);
-  };
-
-  var DONUT_C = 2 * Math.PI * 48;
-  function updateDonut(liq, desc) {
-    var parts = [Math.max(liq, 0), Math.max(desc, 0)];
-    var ids = ['segLiq', 'segDesc'], pids = ['pLiq', 'pDesc'];
-    var sum = parts[0] + parts[1], cum = 0;
-    for (var i = 0; i < ids.length; i++) {
-      var share = sum > 0 ? parts[i] / sum : 0;
-      var len = share * DONUT_C;
-      var el = document.getElementById(ids[i]);
-      if (el) {
-        el.setAttribute('stroke-dasharray', len + ' ' + (DONUT_C - len));
-        el.setAttribute('stroke-dashoffset', -cum);
-      }
-      setTxt(pids[i], Math.round(share * 100) + '%');
-      cum += len;
-    }
-  }
-
-  function animateOdometer(start, end, duration, elHero, elMini) {
-    if (animReq) cancelAnimationFrame(animReq);
-    var startTime = null;
-
-    elHero.classList.remove('flash-up', 'flash-down');
-    elMini.classList.remove('flash-up', 'flash-down');
-    void elHero.offsetWidth;
-
-    var flashClass = end > start ? 'flash-up' : (end < start ? 'flash-down' : '');
-    if (flashClass) {
-      elHero.classList.add(flashClass);
-      elMini.classList.add(flashClass);
-    }
-
-    function step(timestamp) {
-      if (!startTime) startTime = timestamp;
-      var progress = Math.min((timestamp - startTime) / duration, 1);
-      var ease = 1 - Math.pow(1 - progress, 4);
-      var current = start + (end - start) * ease;
-      currentAnimatedValue = current;
-
-      var str = brl(current);
-      elHero.innerHTML = '<small>R$</small>' + str;
-      elHero.style.fontSize = str.length > 9 ? '18px' : '22px';
-      setTxt('miniLiq', 'R$ ' + str);
-
-      if (progress < 1) {
-        animReq = requestAnimationFrame(step);
-      } else {
-        currentAnimatedValue = end;
-        elHero.innerHTML = '<small>R$</small>' + brl(end);
-        setTxt('miniLiq', 'R$ ' + brl(end));
-      }
-    }
-    animReq = requestAnimationFrame(step);
-  }
-
-  function renderDyn(cont, arr, kind){
-    if(!cont) return;
-    var html = '';
-    for(var i=0; i<arr.length; i++){
-      var item = arr[i], fields = '', ph = kind === 'extra' ? 'Ex.: Hora extra, Interjornada' : 'Descrição';
-      if (kind === 'extra') {
-        fields = '<div class="dr-fields"><div class="field small"><input data-field="qtd" inputmode="numeric" autocomplete="off" aria-label="Horas" value="'+esc(maskHoras(item.qtd, true))+'" placeholder="HH:MM"></div><div class="field pct"><input data-field="pct" inputmode="decimal" aria-label="Percentual" value="'+esc(item.pct)+'"><span class="suffix">%</span></div></div><div class="dr-value" id="val-'+item.id+'"></div>';
-      } else if (kind === 'desconto') {
-        var tp = item.tipo || 'BRL';
-        fields = '<div class="dr-fields">' +
-                   '<div class="unit-toggle" data-action="toggle-unit" data-id="'+item.id+'">' +
-                     '<span class="'+(tp==='BRL'?'active':'')+'" data-tipo="BRL">R$</span>' +
-                     '<span class="'+(tp==='PCT'?'active':'')+'" data-tipo="PCT">%</span>' +
-                   '</div>' +
-                   '<div class="field" style="flex:1;"><input data-field="valor" '+(tp==='BRL'?'data-mask="currency" inputmode="numeric"':'inputmode="decimal"')+' aria-label="Valor" value="'+esc(item.valor)+'" placeholder="0,00"></div>' +
-                 '</div><div class="dr-value feedback-calc" id="feed-'+item.id+'"></div>';
-      } else {
-        fields = '<div class="dr-fields"><div class="field wide"><span class="prefix">R$</span><input data-field="valor" data-mask="currency" inputmode="numeric" aria-label="Valor" value="'+esc(item.valor)+'" placeholder="0,00"></div></div>';
-      }
-      html += '<div class="dynrow" data-id="'+item.id+'"><div class="dr-top"><input class="dr-label" data-field="label" aria-label="Descrição" value="'+esc(item.label)+'" placeholder="'+ph+'"><button class="dr-remove" type="button" data-remove="'+item.id+'" aria-label="Remover">&times;</button></div>'+fields+'</div>';
-    }
-    cont.innerHTML = html;
-  }
-
-  function renderLists(){
-    renderDyn(document.getElementById('extrasContainer'), state.extras, 'extra');
-    renderDyn(document.getElementById('proventosContainer'), state.proventos, 'provento');
-    renderDyn(document.getElementById('descontosContainer'), state.descontos, 'desconto');
-  }
-
-  function calc(){
-    var s = state, b = s.base;
-    var base = num(b.salarioBase);
-    var minimo = numOr(b.salarioMinimo, 1621) || 1621;
-    var dep = Math.max(Math.floor(num(b.dependentes)), 0);
-    var ch = num(b.cargaHoraria);
-    var dUteis = Math.max(numOr(b.diasUteis, 26), 1);
-    var dDom = Math.max(numOr(b.domingosFeriados, 4), 0);
-
-    var valPeric = s.fixos.periculosidade ? r2(base * 0.30) : 0;
-    var valInsal = r2(minimo * num(s.fixos.insalubridade) / 100);
-    var remFixa = base + valPeric + valInsal;
-    var vHora = ch > 0 ? base / ch : 0;
-    var vHoraBase = ch > 0 ? remFixa / ch : 0;
-
-    var minNot = parseMin(b.horasNoturnas);
-    var pctNot = numOr(b.pctNoturno, 20);
-    var valNot = r2((minNot / 60) * vHoraBase * (pctNot / 100));
-
-    var extrasL = [], tExt = 0;
-    s.extras.forEach(function(e){
-      var min = parseMin(e.qtd);
-      var v = r2((min / 60) * vHoraBase * (1 + num(e.pct) / 100));
-      tExt += v;
-      extrasL.push({ id: e.id, nome: nomeExtra(e), horas: maskHoras(e.qtd, true), min: min, valor: v });
-    });
-
-    var baseDsr = tExt + valNot;
-    var dsr = r2(baseDsr / dUteis * dDom);
-
-    var provL = [], tProv = 0;
-    s.proventos.forEach(function(p){ var v = num(p.valor); tProv += v; provL.push({ nome: p.label || 'Outro provento', valor: v }); });
-
-    var bruto = r2(base + tExt + valNot + dsr + valPeric + valInsal + tProv);
-
-    var dF = Math.min(Math.max(num(s.faltas.injustificadas), 0), 30);
-    var sem = Math.min(Math.max(numOr(s.faltas.semanas, dF), 0), dF);
-    var descFaltas = r2(Math.min((dF + sem) * remFixa / 30, remFixa));
-
-    var baseTrib = Math.max(bruto - descFaltas, 0);
-    var inss = calcINSS(baseTrib);
-    var irrf = calcIRRF(baseTrib, inss, dep);
-    var fgts = r2(baseTrib * 0.08);
-
-    var vt = s.vt ? r2(base * 0.06) : 0;
-    var descL = [], tDescM = 0;
-    s.descontos.forEach(function(d){
-      var vIns = num(d.valor);
-      var vCalc = d.tipo === 'PCT' ? r2(base * (vIns / 100)) : vIns;
-      tDescM += vCalc;
-      descL.push({ id: d.id, nome: d.label || 'Outro desconto', tipo: d.tipo, valorInformado: d.valor, valInput: vIns, valor: vCalc });
-    });
-
-    var outros = r2(tDescM + descFaltas + vt);
-    var descTotais = r2(outros + inss + irrf);
-    var liq = r2(bruto - descTotais);
-
-    var dFer = Math.min(Math.max(numOr(s.ferias.dias, 30), 1), 30);
-    var ferB = r2(remFixa / 30 * dFer * 4 / 3);
-    var inssF = calcINSS(ferB);
-    var ferLiq = r2(ferB - inssF - calcIRRF(ferB, inssF, dep));
-    var p1 = r2(remFixa * 0.5);
-    var inss13 = calcINSS(remFixa);
-    var p2 = r2(remFixa - p1 - inss13 - calcIRRF(remFixa, inss13, dep));
-
-    var plrB = num(s.plr.valor), plrI = r2(calcIRRF_PLR(plrB));
-    var bhMin = parseMin(s.banco.pos) - parseMin(s.banco.neg);
-
-    return {
-      base: base, minimo: minimo, ch: ch, dUteis: dUteis, dDom: dDom, vHora: vHora, vHoraBase: vHoraBase,
-      valPeric: valPeric, valInsal: valInsal, insalPct: num(s.fixos.insalubridade),
-      minNot: minNot, pctNot: pctNot, valNot: valNot, extrasL: extrasL, tExt: tExt, baseDsr: baseDsr, dsr: dsr,
-      provL: provL, tProv: tProv, bruto: bruto, dF: dF, descFaltas: descFaltas, baseTrib: baseTrib,
-      inss: inss, irrf: irrf, fgts: fgts, vt: vt, descL: descL, outros: outros, descTotais: descTotais, liq: liq,
-      ferLiq: ferLiq, p1: p1, p2: p2, plrI: plrI, plrLiq: r2(plrB - plrI), bhMin: bhMin
-    };
-  }
-
-  function render(r){
-    var temHoras = r.minNot > 0 || r.extrasL.some(function(e){ return e.min > 0; });
-    document.getElementById('avisoJornada').hidden = !(r.ch <= 0 && temHoras);
-    setTxt('valFaltasDesc', 'R$ ' + brl(r.descFaltas));
-    r.extrasL.forEach(function(e){ setTxt('val-' + e.id, e.valor > 0 ? 'R$ ' + brl(e.valor) : ''); });
-    setTxt('dsrFormula', 'R$ ' + brl(r.baseDsr) + ' ÷ ' + r.dUteis + ' × ' + r.dDom);
-    setTxt('valDsr', 'R$ ' + brl(r.dsr));
-    r.descL.forEach(function(d){ setTxt('feed-' + d.id, d.tipo === 'PCT' ? '- R$ ' + brl(d.valor) : ''); });
-    setTxt('autoInss', 'R$ ' + brl(r.inss)); setTxt('autoIrrf', 'R$ ' + brl(r.irrf));
-
-    setSignedTxt('simFerias', r.ferLiq);
-    setTxt('sim13p1', 'R$ ' + brl(r.p1)); setTxt('sim13p2', 'R$ ' + brl(r.p2));
-    setTxt('plrIrrf', 'R$ ' + brl(r.plrI)); setSignedTxt('plrLiquido', r.plrLiq);
-    setTxt('bhAtual', fmtMin(r.bhMin));
-
-    setTxt('valorHora', 'R$ ' + brl(r.vHora));
-    setTxt('valorHoraBase', 'R$ ' + brl(r.vHoraBase));
-    setTxt('rSalario', 'R$ ' + brl(r.base));
-    setTxt('rProventosTotais', 'R$ ' + brl(r.bruto - r.base));
-    setTxt('rBruto', 'R$ ' + brl(r.bruto)); setTxt('rDescTotais', 'R$ ' + brl(r.descTotais));
-    setTxt('rInss', 'R$ ' + brl(r.inss)); setTxt('rIrrf', 'R$ ' + brl(r.irrf));
-    setTxt('rDemais', 'R$ ' + brl(r.outros));
-    setTxt('rBase', 'R$ ' + brl(r.baseTrib));
-    setTxt('rFgts', 'R$ ' + brl(r.fgts));
-
-    var sumRD = r.liq + r.descTotais;
-    var pctLiqR = sumRD > 0 ? Math.round((r.liq / sumRD) * 100) : 0;
-    var pctDescR = sumRD > 0 ? 100 - pctLiqR : 0;
-    var barLiqEl = document.getElementById('barLiq'), barDescEl = document.getElementById('barDesc');
-    if (barLiqEl) barLiqEl.style.width = pctLiqR + '%';
-    if (barDescEl) barDescEl.style.width = pctDescR + '%';
-    setTxt('capLiq', pctLiqR + '%'); setTxt('capDesc', pctDescR + '%');
-
-    var donutEl = document.querySelector('.donut');
-    var hv = document.getElementById('heroValue');
-    var mini = document.getElementById('miniLiq');
-
-    if (r.bruto === 0) {
-      donutEl.classList.add('empty');
-      hv.innerHTML = 'Comece pelo Perfil';
-      hv.style.fontSize = '';
-      setTxt('lgBruto', 'R$ 0,00'); setTxt('lgLiq', 'R$ 0,00'); setTxt('lgDesc', 'R$ 0,00');
-      setTxt('pLiq', '0%'); setTxt('pDesc', '0%');
-      setTxt('miniLiq', 'R$ 0,00');
-      currentAnimatedValue = 0;
-    } else {
-      donutEl.classList.remove('empty');
-
-      var targetVal = r.liq;
-      if (currentAnimatedValue !== targetVal) {
-        animateOdometer(currentAnimatedValue, targetVal, 500, hv, mini);
-      } else {
-        var liqStr = brl(targetVal);
-        hv.innerHTML = '<small>R$</small>' + liqStr;
-        hv.style.fontSize = liqStr.length > 9 ? '18px' : '22px';
-        setTxt('miniLiq', 'R$ ' + liqStr);
-      }
-      hv.classList.toggle('neg-text', targetVal < -0.004);
-      mini.classList.toggle('neg-text', targetVal < -0.004);
-
-      setTxt('lgBruto', 'R$ ' + brl(r.bruto));
-      setTxt('lgLiq', 'R$ ' + brl(r.liq));
-      setTxt('lgDesc', 'R$ ' + brl(r.descTotais));
-      updateDonut(r.liq, r.descTotais);
-    }
-  }
-
-  function compute(){
-    last = calc();
-    render(last);
-    saveState();
-  }
-
-  var BIND = {
-    salarioBase: ['base', 'salarioBase'], salarioMinimo: ['base', 'salarioMinimo'],
-    cargaHoraria: ['base', 'cargaHoraria'], dependentes: ['base', 'dependentes'],
-    escalaConfig: ['base', 'escala'], batidasConfig: ['base', 'batidas'],
-    diasUteis: ['base', 'diasUteis'], domingosFeriados: ['base', 'domingosFeriados'],
-    horasNoturnas: ['base', 'horasNoturnas'], pctNoturno: ['base', 'pctNoturno'],
-    feriasDias: ['ferias', 'dias'], plrBruto: ['plr', 'valor'],
-    bhPositivo: ['banco', 'pos'], bhNegativo: ['banco', 'neg'],
-    faltasDias: ['faltas', 'injustificadas'], faltasSemanas: ['faltas', 'semanas'], atestadoDias: ['faltas', 'atestados'],
-    identNome: ['ident', 'nome'], identEmpresa: ['ident', 'empresa'], identCargo: ['ident', 'cargo'], identMes: ['ident', 'mes']
-  };
-
-  function loadUI(){
-    Object.keys(BIND).forEach(function(id){
-      var el = document.getElementById(id); if (!el) return;
-      var v = state[BIND[id][0]][BIND[id][1]];
-      el.value = v == null ? '' : v;
-      if (HORA_IDS.indexOf(id) !== -1) el.value = maskHoras(el.value, true);
-    });
-    document.getElementById('insalubridadeSel').value = state.fixos.insalubridade || '0';
-    document.getElementById('periculosidadeCheck').checked = !!state.fixos.periculosidade;
-    document.getElementById('vtCheck').checked = !!state.vt;
-    renderLists();
-    compute();
-  }
-
-  Object.keys(BIND).forEach(function(id){
-    var el = document.getElementById(id); if (!el) return;
-    var g = BIND[id][0], k = BIND[id][1];
-    el.addEventListener('input', function(){
-      if (HORA_IDS.indexOf(id) !== -1) { var mv = maskHoras(el.value); if (mv !== el.value) el.value = mv; }
-      state[g][k] = el.value;
-      compute();
-    });
-    if (HORA_IDS.indexOf(id) !== -1) {
-      el.addEventListener('change', function(){
-        el.value = maskHoras(el.value, true);
-        state[g][k] = el.value;
-        compute();
-      });
-    }
+  const dsr=(overtime+nightValue)/workdays*sundays;
+  const gross=salary+overtime+nightValue+dsr+moneyVal($('extras'));
+  const inss=inssCalc(gross);
+  const irrf=irrfCalc(gross,inss,Math.max(0,+$('dependents').value||0));
+  const advancePct=Math.min(100,Math.max(0,+$('advancePct').value||0));
+  const advance=salary*advancePct/100;
+  const vt=$('vt').checked?salary*.06:0;
+  let other=0;const discountNames=[];
+  document.querySelectorAll('.disc-row').forEach(row=>{
+    const v=moneyVal(row.querySelector('.disc-value'));
+    other+=v;
+    const name=row.querySelector('.disc-name').value.trim();
+    if(v>0)discountNames.push(`${name||'Desconto'}: ${fmt(v)}`);
   });
-
-  document.getElementById('insalubridadeSel').addEventListener('change', function(e){
-    state.fixos.insalubridade = e.target.value;
-    if (e.target.value !== '0' && state.fixos.periculosidade) {
-      state.fixos.periculosidade = false;
-      document.getElementById('periculosidadeCheck').checked = false;
-      showToast('Insalubridade e periculosidade não se acumulam. Mantive só a insalubridade.', 5500);
-    }
-    compute();
+  const absenceDays=Math.max(0,+$('absences').value||0);
+  const absenceValue=salary/30*absenceDays*($('absenceDsr').checked?2:1);
+  const net=Math.max(0,gross-inss-irrf-advance-absenceValue-vt-other);
+  animateNet(net);
+  $('baseVal').textContent=fmt(salary);
+  $('overtimeVal').textContent=fmt(overtime);
+  $('nightVal').textContent=fmt(nightValue);
+  $('dsrVal').textContent=fmt(dsr);
+  $('extrasVal').textContent=fmt(moneyVal($('extras')));
+  $('gross').textContent=fmt(gross);
+  $('inss').textContent='− '+fmt(inss);
+  $('irrf').textContent='− '+fmt(irrf);
+  $('advanceLabel').textContent=`Adiantamento (${advancePct}%)`;
+  $('advanceVal').textContent='− '+fmt(advance);
+  $('absenceVal').textContent='− '+fmt(absenceValue);
+  $('vtVal').textContent='− '+fmt(vt);
+  $('otherVal').textContent='− '+fmt(other);
+  $('otherVal').parentElement.querySelector('span').textContent=discountNames.length?discountNames.join(' · '):'Outros descontos';
+  let msg=`Sua hora vale ${fmt(hourValue)}. `;
+  msg+=irrf===0?'Nesse cenário você não paga imposto de renda, por causa da isenção de 2026 para rendimentos de até R$ 5.000.':`O imposto de renda ficou em ${fmt(irrf)}, já com a redução de 2026 quando ela se aplica.`;
+  $('explain').textContent=msg;
+  return {gross,inss,irrf,net};
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+document.querySelectorAll('.money').forEach(maskMoney);
+document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener('blur',()=>{
+  if(el.value!==''&&!['dependents','advancePct'].includes(el.id))el.value=(+el.value||0).toFixed(2);
+}));
+$('share').addEventListener('click',async()=>{
+  const r=calc();
+  const text=`Meu contracheque no verifica-ai\nBruto: ${fmt(r.gross)}\nINSS: ${fmt(r.inss)}\nImposto de renda: ${fmt(r.irrf)}\nLíquido aproximado: ${fmt(r.net)}`;
+  try{await navigator.clipboard.writeText(text);}catch(e){}
+  $('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800);
+});
+let currentStep=1;
+function goStep(n){
+  currentStep=n;
+  document.querySelectorAll('.step').forEach(el=>el.classList.toggle('active',+el.dataset.step===n));
+  $('progressFill').style.width=(n/4*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(navigator.vibrate)navigator.vibrate(8);
+}
+$('salary').addEventListener('input',()=>{$('toStep2').disabled=!(moneyVal($('salary'))>0);});
+document.querySelectorAll('[data-next]').forEach(btn=>btn.addEventListener('click',()=>goStep(+btn.dataset.next)));
+function addOvertimeRow(){
+  const row=document.createElement('div');
+  row.className='ot-row row';
+  row.innerHTML=`<div><label>Quantidade (hora:minuto)</label><input class="ot-hours" type="text" inputmode="numeric" placeholder="00:00" maxlength="6"></div>
+  <div><label>Adicional (%)</label><div style="display:flex;gap:8px"><input class="ot-pct" type="number" inputmode="decimal" min="0" step="5" placeholder="50"><button type="button" class="ot-remove" aria-label="Remover" style="width:52px;flex:none;background:#26262f;color:var(--ink);box-shadow:none;padding:0">×</button></div></div>`;
+  row.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+  const hoursInput=row.querySelector('.ot-hours');
+  hoursInput.addEventListener('input',()=>{
+    let digits=hoursInput.value.replace(/\D/g,'').slice(0,5);
+    if(digits.length>2)hoursInput.value=digits.slice(0,-2)+':'+digits.slice(-2);
+    else hoursInput.value=digits;
   });
-  document.getElementById('periculosidadeCheck').addEventListener('change', function(e){
-    state.fixos.periculosidade = e.target.checked;
-    if (e.target.checked && state.fixos.insalubridade !== '0') {
-      state.fixos.insalubridade = '0';
-      document.getElementById('insalubridadeSel').value = '0';
-      showToast('Insalubridade e periculosidade não se acumulam. Mantive só a periculosidade.', 5500);
-    }
-    compute();
-  });
-  document.getElementById('vtCheck').addEventListener('change', function(e){ state.vt = e.target.checked; compute(); });
-
-  function setupList(id, key){
-    var c = document.getElementById(id); if(!c) return;
-    c.addEventListener('input', function(e){
-      if(e.target.dataset.field){
-        if(e.target.dataset.field === 'qtd'){ var mq = maskHoras(e.target.value); if(mq !== e.target.value) e.target.value = mq; }
-        var row = e.target.closest('.dynrow'), arr = state[key];
-        for(var i=0; i<arr.length; i++) if(arr[i].id === row.dataset.id) { arr[i][e.target.dataset.field] = e.target.value; compute(); break; }
-      }
-    });
-    c.addEventListener('change', function(e){
-      if(e.target.dataset && e.target.dataset.field === 'qtd'){
-        var v = maskHoras(e.target.value, true); e.target.value = v;
-        var row = e.target.closest('.dynrow'), arr = state[key];
-        for(var i=0; i<arr.length; i++) if(arr[i].id === row.dataset.id) { arr[i].qtd = v; compute(); break; }
-      }
-    });
-    c.addEventListener('click', function(e){
-      var btn = e.target.closest('[data-remove]');
-      if(btn) {
-        haptic([15, 30, 15]);
-        var arr = state[key]; for(var i=0; i<arr.length; i++) if(arr[i].id === btn.dataset.remove) { arr.splice(i,1); renderLists(); compute(); break; }
-        return;
-      }
-      if(e.target.tagName==='SPAN' && e.target.parentElement.dataset.action==='toggle-unit'){
-        haptic(15);
-        var aid = e.target.parentElement.dataset.id, arrT = state[key];
-        for(var j=0; j<arrT.length; j++) if(arrT[j].id===aid) { arrT[j].tipo = e.target.dataset.tipo; renderLists(); compute(); break; }
-      }
-    });
-  }
-  setupList('extrasContainer','extras'); setupList('proventosContainer','proventos'); setupList('descontosContainer','descontos');
-
-  function addItem(key, item, containerId){
-    haptic(10);
-    state[key].push(item); renderLists(); compute();
-    var lbl = document.querySelector('#' + containerId + ' .dynrow:last-child .dr-label');
-    if (lbl) lbl.focus();
-  }
-  document.getElementById('addExtra').addEventListener('click', function(){ addItem('extras', {id:uid(), label:'', qtd:'', pct:'50'}, 'extrasContainer'); });
-  document.getElementById('addProvento').addEventListener('click', function(){ addItem('proventos', {id:uid(), label:'', valor:''}, 'proventosContainer'); });
-  document.getElementById('addDesconto').addEventListener('click', function(){ addItem('descontos', {id:uid(), label:'', valor:'', tipo:'BRL'}, 'descontosContainer'); });
-
-  var sheet = document.getElementById('sheet');
-  function openSheet(){
-    haptic(10);
-    sheet.classList.add('show');
-    document.getElementById('sheetCancel').focus();
-  }
-  function closeSheet(){
-    sheet.classList.remove('show');
-  }
-  document.getElementById('sheetCancel').addEventListener('click', closeSheet);
-  sheet.addEventListener('click', function(e){ if (e.target === sheet) closeSheet(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sheet.classList.contains('show')) closeSheet(); });
-  document.getElementById('sheetOk').addEventListener('click', function(){
-    haptic([15, 30, 20]);
-    state = defaultState(); loadUI(); closeSheet(); showToast('Dados limpos.');
-  });
-
-  function buildExtrato(){
-    var r = last || calc();
-    var pad2 = function(n) { return (n < 10 ? '0' : '') + n; };
-    var hoje = new Date();
-    var dataStr = pad2(hoje.getDate()) + '/' + pad2(hoje.getMonth() + 1) + '/' + hoje.getFullYear();
-    var SEP = '----------------------------------------';
-    var R = function(v){ return 'R$ ' + brl(v); };
-    var L = [];
-
-    L.push('DEMONSTRATIVO DE CÁLCULO SALARIAL');
-    L.push('Emitido em ' + dataStr);
-    L.push(SEP);
-    L.push('PROVENTOS');
-    L.push('Salário base: ' + R(r.base));
-    if (r.minNot > 0) L.push('Adicional noturno ' + r.pctNot + '% (' + fmtMin(r.minNot) + 'h): ' + R(r.valNot));
-    if (r.valPeric > 0) L.push('Adicional de periculosidade (30% sobre o salário base): ' + R(r.valPeric));
-    if (r.valInsal > 0) L.push('Adicional de insalubridade (' + r.insalPct + '% sobre o salário mínimo): ' + R(r.valInsal));
-    r.extrasL.forEach(function(e){ if (e.min > 0) L.push(e.nome + ' (' + e.horas + 'h): ' + R(e.valor)); });
-    if (r.baseDsr > 0) L.push('DSR (' + R(r.baseDsr) + ' ÷ ' + r.dUteis + ' × ' + r.dDom + '): ' + R(r.dsr));
-    r.provL.forEach(function(p){ if (p.valor > 0) L.push(p.nome + ': ' + R(p.valor)); });
-    L.push('Total de proventos (bruto): ' + R(r.bruto));
-
-    L.push('');
-    L.push('DESCONTOS');
-    L.push('INSS: ' + R(r.inss));
-    L.push('IRRF: ' + R(r.irrf));
-    if (r.dF > 0) L.push('Faltas injustificadas (' + r.dF + (r.dF === 1 ? ' dia' : ' dias') + ', com DSR perdido): ' + R(r.descFaltas));
-    if (r.vt > 0) L.push('Vale transporte (6%): ' + R(r.vt));
-    r.descL.forEach(function(d){
-      if (d.valInput > 0) L.push(d.nome + (d.tipo === 'PCT' ? ' (' + d.valorInformado + '%)' : '') + ': ' + R(d.valor));
-    });
-    L.push('Total de descontos: ' + R(r.descTotais));
-
-    L.push(SEP);
-    L.push('LÍQUIDO A RECEBER: ' + R(r.liq));
-    L.push(SEP);
-
-    L.push('INFORMAÇÕES COMPLEMENTARES');
-    if (r.ch > 0) {
-      L.push('Carga horária mensal: ' + r.ch + 'h');
-      L.push('Valor da hora normal: ' + R(r.vHora));
-    }
-    L.push('Dias úteis: ' + r.dUteis + ' | Domingos e feriados: ' + r.dDom);
-    if (r.descFaltas > 0) L.push('Base de INSS, IRRF e FGTS (bruto menos faltas): ' + R(r.baseTrib));
-    L.push('FGTS (depósito do empregador, 8%): ' + R(r.fgts));
-    L.push('');
-    L.push('Valores estimados, sujeitos à conferência com o contracheque oficial.');
-    L.push('Gerado por Verifica AI.');
-    return L.join('\n');
-  }
-
-  function copyText(texto){
-    return new Promise(function(resolve, reject){
-      function legacy(){
-        var ta = document.createElement('textarea');
-        ta.value = texto; ta.style.position = 'fixed'; ta.style.top = '-9999px';
-        document.body.appendChild(ta); ta.focus(); ta.select();
-        var ok = false;
-        try { ok = document.execCommand('copy'); } catch (err) {}
-        document.body.removeChild(ta);
-        ok ? resolve() : reject();
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(resolve, legacy);
-      else legacy();
-    });
-  }
-
-  function doShare(){
-    haptic(10);
-    var texto = buildExtrato();
-    var copiar = function(){
-      copyText(texto).then(
-        function(){ showToast('Extrato detalhado copiado.'); },
-        function(){ showToast('Não foi possível copiar. Tente de novo.'); }
-      );
-    };
-    if (navigator.share) {
-      navigator.share({ title: 'Demonstrativo de cálculo salarial', text: texto }).catch(function(err){
-        if (err && err.name === 'AbortError') return;
-        copiar();
-      });
-    } else {
-      copiar();
-    }
-  }
-
-  function buildPdfBlob(){
-    var r = last || calc();
-    var jsPDFctor = window.jspdf && window.jspdf.jsPDF;
-    if (!jsPDFctor) return null;
-    var doc = new jsPDFctor({ unit: 'pt', format: 'a4' });
-    var W = doc.internal.pageSize.getWidth();
-    var M = 36, y = M;
-    var ink = [20, 22, 27], grayTx = [110, 118, 130], line = [225, 228, 234];
-
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor.apply(doc, ink);
-    doc.text('RECIBO DE PAGAMENTO DE SALÁRIO', M, y);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, grayTx);
-    doc.text((state.ident.mes || 'Competência não informada'), W - M, y, { align: 'right' });
-    y += 16;
-    doc.setDrawColor.apply(doc, line); doc.line(M, y, W - M, y); y += 16;
-
-    function field(label, value, x, w){
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, grayTx);
-      doc.text(label.toUpperCase(), x, y);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor.apply(doc, ink);
-      var txt = value && String(value).trim() ? String(value) : '-';
-      doc.text(doc.splitTextToSize(txt, w), x, y + 13);
-    }
-    var colW = (W - 2 * M) / 2;
-    field('Empresa', state.ident.empresa, M, colW - 10);
-    field('Colaborador', state.ident.nome, M + colW, colW - 10);
-    y += 34;
-    field('Cargo', state.ident.cargo, M, colW - 10);
-    field('Dependentes p/ IRRF', Math.max(Math.floor(num(state.base.dependentes)), 0), M + colW, colW - 10);
-    y += 30;
-    doc.setDrawColor.apply(doc, line); doc.line(M, y, W - M, y); y += 14;
-
-    var rows = [], cod = 1;
-    function add(desc, ref, venc, desc2){ rows.push([String(cod++), desc, ref || '', venc != null ? brl(venc) : '', desc2 != null ? brl(desc2) : '']); }
-
-    add('Salário base', r.ch > 0 ? r.ch + 'h' : '', r.base, null);
-    if (r.minNot > 0) add('Adicional noturno (' + r.pctNot + '%)', fmtMin(r.minNot) + 'h', r.valNot, null);
-    r.extrasL.forEach(function(e){ if (e.min > 0) add(e.nome, e.horas + 'h', e.valor, null); });
-    if (r.dsr > 0) add('DSR sobre horas variáveis', r.dUteis + '/' + r.dDom, r.dsr, null);
-    if (r.valPeric > 0) add('Adicional de periculosidade', '30%', r.valPeric, null);
-    if (r.valInsal > 0) add('Adicional de insalubridade', r.insalPct + '%', r.valInsal, null);
-    r.provL.forEach(function(p){ if (p.valor > 0) add(p.nome, '', p.valor, null); });
-
-    add('INSS', '', null, r.inss);
-    add('IRRF', '', null, r.irrf);
-    if (r.dF > 0) add('Faltas injustificadas', r.dF + (r.dF === 1 ? ' dia' : ' dias'), null, r.descFaltas);
-    if (r.vt > 0) add('Vale transporte', '6%', null, r.vt);
-    r.descL.forEach(function(d){ if (d.valInput > 0) add(d.nome, d.tipo === 'PCT' ? d.valorInformado + '%' : '', null, d.valor); });
-
-    doc.autoTable({
-      startY: y, margin: { left: M, right: M }, theme: 'grid',
-      head: [['Cód', 'Descrição', 'Referência', 'Vencimentos', 'Descontos']],
-      body: rows,
-      styles: { font: 'helvetica', fontSize: 9, cellPadding: 5, textColor: ink, lineColor: line, lineWidth: 0.75 },
-      headStyles: { fillColor: [240, 242, 245], textColor: ink, fontStyle: 'bold', fontSize: 8.5, lineColor: line, lineWidth: 0.75 },
-      columnStyles: {
-        0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 70, halign: 'center' },
-        3: { cellWidth: 72, halign: 'right' }, 4: { cellWidth: 72, halign: 'right' }
-      },
-      foot: [['', '', 'Totais', brl(r.bruto), brl(r.descTotais)]],
-      footStyles: { fillColor: [240, 242, 245], textColor: ink, fontStyle: 'bold', fontSize: 9, lineColor: line, lineWidth: 0.75 }
-    });
-    y = doc.lastAutoTable.finalY + 18;
-
-    doc.setFillColor(245, 246, 248); doc.setDrawColor.apply(doc, line); doc.setLineWidth(0.75);
-    doc.rect(M, y, W - 2 * M, 30, 'FD');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor.apply(doc, ink);
-    doc.text('VALOR LÍQUIDO A RECEBER', M + 10, y + 19);
-    doc.text('R$ ' + brl(r.liq), W - M - 10, y + 19, { align: 'right' });
-    y += 46;
-
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, grayTx);
-    var infoCols = [
-      ['Base de cálculo INSS/IRRF', 'R$ ' + brl(r.baseTrib)],
-      ['Base de cálculo FGTS', 'R$ ' + brl(r.baseTrib)],
-      ['FGTS do mês (8%)', 'R$ ' + brl(r.fgts)]
-    ];
-    var iw = (W - 2 * M) / 3;
-    infoCols.forEach(function(c, i){
-      doc.setTextColor.apply(doc, grayTx); doc.text(c[0], M + i * iw, y);
-      doc.setTextColor.apply(doc, ink); doc.setFont('helvetica', 'bold'); doc.text(c[1], M + i * iw, y + 13);
-      doc.setFont('helvetica', 'normal');
-    });
-    y += 40;
-
-    doc.setDrawColor.apply(doc, line); doc.line(M, y, W - M, y); y += 26;
-    doc.setFontSize(8.5); doc.setTextColor.apply(doc, grayTx);
-    doc.text('Declaro ter recebido a importância líquida discriminada neste recibo.', M, y);
-    y += 46;
-    doc.setDrawColor.apply(doc, ink); doc.line(M, y, M + 240, y);
-    doc.setFontSize(7.5); doc.text((state.ident.nome || 'Assinatura do colaborador'), M, y + 12);
-    doc.text('Data: ____ / ____ / ______', W - M - 140, y + 12);
-
-    var hoje = new Date(), pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
-    doc.setFontSize(7.5); doc.setTextColor.apply(doc, grayTx);
-    doc.text(
-      'Documento gerado pelo Verifica AI em ' + pad2(hoje.getDate()) + '/' + pad2(hoje.getMonth() + 1) + '/' + hoje.getFullYear() +
-      ' · Valores estimados, sujeitos à conferência com o contracheque oficial.',
-      M, doc.internal.pageSize.getHeight() - 22, { maxWidth: W - 2 * M }
-    );
-
-    return doc.output('blob');
-  }
-
-  function pdfFileName(){
-    var mes = (state.ident.mes || '').trim();
-    var slug = (mes || 'contracheque').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    return 'holerite-' + (slug || 'contracheque') + '.pdf';
-  }
-
-  function legacyDownloadBlob(blob, filename){
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  }
-
-  document.getElementById('exportPdf').addEventListener('click', function(){
-    haptic(10);
-    if (!(window.jspdf && window.jspdf.jsPDF)) { showToast('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente de novo.', 4500); return; }
-    var blob;
-    try { blob = buildPdfBlob(); } catch (err) { showToast('Não foi possível gerar o PDF.'); return; }
-    if (!blob) { showToast('Não foi possível gerar o PDF.'); return; }
-    var filename = pdfFileName();
-
-    if (window.claude && typeof window.claude.use === 'function') {
-      window.claude.use('downloads').then(function(downloads){
-        if (!downloads) { legacyDownloadBlob(blob, filename); return; }
-        downloads.save({ filename: filename, data: blob }).then(
-          function(){ showToast('PDF salvo.'); },
-          function(err){ if (err && err.code === 'declined') return; legacyDownloadBlob(blob, filename); }
-        );
-      }).catch(function(){ legacyDownloadBlob(blob, filename); });
-    } else {
-      legacyDownloadBlob(blob, filename);
-    }
-  });
-
-  document.querySelectorAll('[data-act="share"]').forEach(function(b){ b.addEventListener('click', doShare); });
-  document.querySelectorAll('[data-act="reset"]').forEach(function(b){ b.addEventListener('click', openSheet); });
-
-  document.getElementById('irPerfil').addEventListener('click', function(){
-    document.querySelector('.tab-link[data-target="tab-perfil"]').click();
-    document.getElementById('cargaHoraria').focus();
-  });
-
-  var openOverlays = 0;
-  function lockScroll(){ openOverlays++; document.body.style.overflow = 'hidden'; }
-  function unlockScroll(){ openOverlays = Math.max(openOverlays - 1, 0); if (openOverlays === 0) document.body.style.overflow = ''; }
-
-  var about = document.getElementById('about');
-  var openAboutBtn = document.getElementById('openAbout');
-  function openAbout(){
-    haptic(10);
-    about.hidden = false; about.scrollTop = 0; lockScroll();
-    document.getElementById('aboutBack').focus();
-  }
-  function closeAbout(returnFocusTo){
-    haptic(10);
-    about.hidden = true; unlockScroll();
-    (returnFocusTo || openAboutBtn).focus();
-  }
-  openAboutBtn.addEventListener('click', function(){ openAbout(); });
-  document.getElementById('aboutBack').addEventListener('click', function(){
-    closeAbout(settings.hidden ? openAboutBtn : document.getElementById('settingsAbout'));
-  });
-  document.getElementById('copyMail').addEventListener('click', function(){
-    haptic(10);
-    copyText('contact.gabriellira@gmail.com').then(
-      function(){ showToast('E-mail copiado.'); },
-      function(){ showToast('Não foi possível copiar. Selecione o e-mail e copie manualmente.', 4500); }
-    );
-  });
-
-  var settings = document.getElementById('settings');
-  var openSettingsBtn = document.getElementById('openSettings');
-  function openSettings(){
-    haptic(10);
-    settings.hidden = false; settings.scrollTop = 0; lockScroll();
-    document.getElementById('settingsBack').focus();
-  }
-  function closeSettings(){
-    haptic(10);
-    settings.hidden = true; unlockScroll();
-    openSettingsBtn.focus();
-  }
-  openSettingsBtn.addEventListener('click', openSettings);
-  document.getElementById('settingsBack').addEventListener('click', closeSettings);
-  document.getElementById('settingsAbout').addEventListener('click', function(){ openAbout(); });
-  document.getElementById('settingsReset').addEventListener('click', openSheet);
-
-  document.addEventListener('keydown', function(e){
-    if (e.key !== 'Escape') return;
-    if (!about.hidden) { closeAbout(settings.hidden ? openAboutBtn : document.getElementById('settingsAbout')); }
-    else if (!settings.hidden) { closeSettings(); }
-  });
-
-  loadUI();
-})();
+  row.querySelector('.ot-remove').addEventListener('click',()=>{row.remove();calc();});
+  $('overtimeList').appendChild(row);
+}
+$('addOvertime').addEventListener('click',addOvertimeRow);
+$('useExcess').addEventListener('click',()=>{
+  let row=document.querySelector('.ot-row');
+  if(!row||row.querySelector('.ot-hours').value){addOvertimeRow();row=document.querySelector('.ot-row:last-child');}
+  const total=Math.round(window.__excessMonthMin||0);
+  row.querySelector('.ot-hours').value=`${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}`;
+  row.querySelector('.ot-pct').focus();
+  calc();
+});
+addOvertimeRow();
+function addDiscountRow(){
+  const row=document.createElement('div');
+  row.className='disc-row row';
+  row.innerHTML=`<div><label>Nome do desconto</label><input class="disc-name" type="text" placeholder="Ex.: plano de saúde"></div>
+  <div><label>Valor (R$)</label><div style="display:flex;gap:8px"><input class="disc-value money" type="text" inputmode="decimal" min="0" step="0.01" placeholder="0"><button type="button" class="disc-remove" aria-label="Remover" style="width:52px;flex:none;background:#26262f;color:var(--ink);box-shadow:none;padding:0">×</button></div></div>`;
+  row.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+  maskMoney(row.querySelector('.disc-value'));
+  row.querySelector('.disc-remove').addEventListener('click',()=>{row.remove();calc();});
+  $('discountList').appendChild(row);
+}
+$('addDiscount').addEventListener('click',addDiscountRow);
+addDiscountRow();
+calc();
 </script>
 </body>
 </html>
